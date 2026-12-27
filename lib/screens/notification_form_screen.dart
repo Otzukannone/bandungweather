@@ -1,0 +1,258 @@
+import 'package:flutter/material.dart';
+
+import '../app_colors.dart';
+import '../data/dummy_data.dart';
+import '../models/notification_rule.dart';
+
+/// Form used as a tab (add) and as a separate page (add or edit).
+class NotificationFormScreen extends StatefulWidget {
+  final NotificationRule? rule; // filled when editing
+  final VoidCallback? onSaved; // used when shown as a tab
+
+  const NotificationFormScreen({super.key, this.rule, this.onSaved});
+
+  @override
+  State<NotificationFormScreen> createState() => _NotificationFormScreenState();
+}
+
+class _NotificationFormScreenState extends State<NotificationFormScreen> {
+  static const Map<String, String> _conditionLabels = {
+    'Hujan': 'Hujan (curah hujan ≥ 1 mm)',
+    'Suhu Tinggi': 'Suhu Tinggi (≥ 32°C)',
+    'Suhu Rendah': 'Suhu Rendah (≤ 20°C)',
+    'Angin Kencang': 'Angin Kencang (≥ 25 km/jam)',
+  };
+  static const List<String> _durations = [
+    'Selalu Aktif',
+    '1 Hari',
+    '1 Minggu',
+    '1 Bulan',
+  ];
+
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  String _location = allLocations.first.name;
+  List<String> _conditions = [];
+  DateTime? _startDate;
+  String _duration = _durations.first;
+
+  @override
+  void initState() {
+    super.initState();
+    _fillForm();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _fillForm() {
+    final rule = widget.rule;
+    _nameController.text = rule?.name ?? '';
+    _location = rule?.location ?? allLocations.first.name;
+    _conditions = List.of(rule?.conditions ?? []);
+    _startDate = rule?.startDate;
+    _duration = rule?.duration ?? _durations.first;
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _startDate ?? DateTime.now(),
+      firstDate: DateTime(2025),
+      lastDate: DateTime(2035),
+    );
+    if (picked != null) {
+      setState(() {
+        _startDate = picked;
+      });
+    }
+  }
+
+  void _save() {
+    final nameIsValid = _formKey.currentState!.validate();
+    if (!nameIsValid || _conditions.isEmpty || _startDate == null) {
+      _showMessage(
+          'Lengkapi nama, minimal satu kondisi, dan tanggal mulai');
+      return;
+    }
+
+    final newRule = NotificationRule(
+      name: _nameController.text.trim(),
+      location: _location,
+      conditions: List.of(_conditions),
+      startDate: _startDate!,
+      duration: _duration,
+    );
+
+    final oldRule = widget.rule;
+    if (oldRule == null) {
+      notificationRules.add(newRule);
+    } else {
+      notificationRules[notificationRules.indexOf(oldRule)] = newRule;
+    }
+
+    FocusScope.of(context).unfocus();
+    _showMessage('Pengaturan berhasil disimpan');
+
+    if (widget.onSaved != null) {
+      // Tab: clear the form for the next entry.
+      _formKey.currentState!.reset();
+      setState(_fillForm);
+      widget.onSaved!();
+    } else {
+      // Separate page: go back to the list.
+      Navigator.pop(context);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final form = Form(
+      key: _formKey,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.onSaved != null) ...[
+              const Center(
+                child: Text('Atur Notifikasi',
+                    style:
+                        TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(height: 12),
+            ],
+            const Text(
+              'Pilih lokasi dan kondisi cuaca yang ingin kamu pantau. '
+              'Kamu akan menerima notifikasi jika kondisi tersebut terjadi.',
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _nameController,
+              decoration: _decoration('Nama Notifikasi', Icons.edit),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Nama notifikasi wajib diisi';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: 12),
+            _dropdown(
+              label: 'Lokasi',
+              icon: Icons.location_on,
+              value: _location,
+              items: [for (final item in allLocations) item.name],
+              onChanged: (value) => setState(() => _location = value),
+            ),
+            const SizedBox(height: 16),
+            const Text('Kondisi Notifikasi',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+            for (final entry in _conditionLabels.entries)
+              CheckboxListTile(
+                title: Text(entry.value),
+                value: _conditions.contains(entry.key),
+                activeColor: AppColors.primary,
+                controlAffinity: ListTileControlAffinity.leading,
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                onChanged: (checked) {
+                  setState(() {
+                    if (checked == true) {
+                      _conditions.add(entry.key);
+                    } else {
+                      _conditions.remove(entry.key);
+                    }
+                  });
+                },
+              ),
+            const SizedBox(height: 8),
+            InkWell(
+              onTap: _pickDate,
+              child: InputDecorator(
+                decoration:
+                    _decoration('Tanggal Mulai', Icons.calendar_today),
+                child: Text(_startDate == null
+                    ? 'Pilih tanggal'
+                    : formatDate(_startDate!)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _dropdown(
+              label: 'Durasi Pemantauan',
+              icon: Icons.timelapse,
+              value: _duration,
+              items: _durations,
+              onChanged: (value) => setState(() => _duration = value),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: _save,
+              icon: const Icon(Icons.notifications),
+              label: const Text('Simpan Pengaturan'),
+              style: ElevatedButton.styleFrom(
+                shape: const StadiumBorder(),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    // As a tab, MainScreen already provides the Scaffold.
+    if (widget.onSaved != null) return form;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+            widget.rule == null ? 'Tambah Notifikasi' : 'Ubah Notifikasi'),
+      ),
+      body: SafeArea(child: form),
+    );
+  }
+
+  InputDecoration _decoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon, color: AppColors.primary),
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    );
+  }
+
+  Widget _dropdown({
+    required String label,
+    required IconData icon,
+    required String value,
+    required List<String> items,
+    required ValueChanged<String> onChanged,
+  }) {
+    return InputDecorator(
+      decoration: _decoration(label, icon),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          isDense: true,
+          items: [
+            for (final item in items)
+              DropdownMenuItem(value: item, child: Text(item)),
+          ],
+          onChanged: (selected) {
+            if (selected != null) onChanged(selected);
+          },
+        ),
+      ),
+    );
+  }
+}
