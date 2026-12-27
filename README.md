@@ -42,6 +42,13 @@ Optional check: `flutter analyze` and `flutter test`.
 ## Not yet
 
 - Saving data after the app closes (SQLite)
-- Weather API
+- Weather API (Combine WeatherAPI, Open-Meteo, and open-sourced BMKG data, and compare)
+- Add the internet permission to android/app/src/main/AndroidManifest.xml (needed for the release APK)
+- Show current weather on Beranda
+- Show weather per district on Monitoring
+- Replace the sample history in Riwayat
+- Show loading and error messages
 - Real phone notifications
+- Dark mode
+- Search/filter
 - Launcher icon, app label, release builds
