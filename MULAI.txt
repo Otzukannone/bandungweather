@@ -1,0 +1,62 @@
+BandungWeather | Android dan Chrome
+
+Buka bandung_weather di VS Code. Folder ini berisi pubspec.yaml.
+Gunakan Flutter 3.50.4 stable dan ekstensi Flutter. Lihat juga README.md.
+
+MEMPERBARUI REPO KELOMPOK
+Ekstrak ZIP ke luar direktori Git. Hentikan proses Flutter sebelumnya.
+Di PowerShell pada repo lama, jalankan satu per satu.
+
+git status --short
+git fetch origin
+git switch -c fix-android-chrome origin/main
+
+Jika status menunjukkan perubahan, simpan pekerjaan itu terlebih dahulu.
+Jika suatu perintah gagal, hentikan proses sebelum menyalin berkas.
+Pastikan git branch --show-current menampilkan fix-android-chrome.
+Bandingkan git diff --stat 2329dfb origin/main jika ada commit baru dari tim.
+Pertahankan perubahan tim yang belum ada di paket ini.
+
+Salin isi bandung_weather dari hasil ekstraksi ke folder repo yang memuat
+pubspec.yaml. Sertakan .vscode dan .gitignore. Jangan menghapus .git.
+Pilih Replace untuk berkas yang sesuai. Tidak perlu git init atau merge ulang.
+Jika lib/data/dummy_data.dart masih ada dari merge lama, cek apakah file
+itu sudah tidak dipakai dengan perintah berikut.
+
+git grep -n dummy_data -- lib test
+
+Jika tidak dirujuk dan file tersebut hanya data contoh lama, pindahkan ke
+luar repo sebagai cadangan. Jangan hapus berkas lain milik tim.
+
+PENGUJIAN
+flutter clean
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome --web-port=7357 --no-web-resources-cdn
+
+Coba simpan pengaturan lalu refresh halaman. Tekan q di terminal untuk berhenti.
+Android memerlukan SDK dan JDK yang dijelaskan di README.md.
+Aktifkan USB debugging lalu hubungkan HP. Jalankan perintah berikut.
+
+flutter doctor -v
+flutter devices
+flutter run -d ID_HP
+
+Ganti ID_HP dengan ID Android dari daftar perangkat. Coba GPS, simpan aturan,
+buka ulang aplikasi dan tekan lonceng di Daftar Notifikasi untuk menguji izin.
+Untuk membuat APK debug tanpa HP jalankan flutter build apk --debug.
+
+KIRIM PERUBAHAN
+Periksa daftar berkas. Jangan sertakan kunci, konfigurasi mesin atau build.
+git status --short
+git add -A
+git diff --cached --stat
+git diff --cached --check
+
+Jika pemeriksaan sudah sesuai dan kedua target berjalan, lanjutkan.
+git commit -m "Perbaiki dukungan Android dan Chrome"
+git push -u origin fix-android-chrome
+
+Buka GitHub lalu buat pull request dari fix-android-chrome ke main.
+Tinjau Files changed bersama tim sebelum memilih Merge pull request.

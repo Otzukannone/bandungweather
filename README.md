@@ -1,8 +1,40 @@
 # BandungWeather
 
-Proyek UAS Pemrograman Mobile Itenas Bandung. Aplikasi Flutter dan Dart untuk Android dengan tema Smart Environment. Nomor versi 1.0.0+1, Application ID `fishkannone3.bandung_weather`.
+Proyek UAS Pemrograman Mobile Itenas Bandung. Aplikasi Flutter dan Dart untuk Chrome dan Android dengan tema Smart Environment. Nomor versi 1.0.0+1, Application ID `fishkannone3.bandung_weather`.
 
-## Mulai dari sini
+## Menjalankan di Chrome melalui VS Code
+
+1. Ekstrak arsip ini ke folder baru. Buka VS Code, pilih File → Open Folder, lalu pilih folder bandung_weather yang berisi pubspec.yaml, lib, web dan .vscode.
+2. Siapkan Flutter SDK versi 3.50.4 stable atau versi kompatibel, ekstensi Flutter dan Dart di VS Code, serta Google Chrome. Pengujian web tidak memerlukan emulator, Android Studio, atau ponsel.
+3. Pilih Terminal → New Terminal. Pastikan terminal berada di folder yang berisi pubspec.yaml. Jalankan perintah berikut satu per satu.
+
+```sh
+flutter pub get
+flutter run -d chrome --web-port=7357 --no-web-resources-cdn
+```
+
+Chrome membuka aplikasi di http://localhost:7357. Biarkan terminal terbuka. Tekan r untuk memuat perubahan saat pengembangan dan q untuk berhenti. Setelah flutter pub get, Anda juga dapat menekan F5 dan memilih BandungWeather di Chrome. Gunakan salah satu cara saja.
+
+### Jika ingin menggunakan profil Chrome pribadi
+
+Untuk menyimpan data antarsesi secara konsisten, jalankan perintah berikut dan buka http://localhost:7357 secara manual di Chrome biasa. Gunakan profil, alamat, serta port yang sama dan hindari mode penyamaran. Chrome yang dibuka otomatis oleh Flutter dapat menggunakan profil sementara dan menonaktifkan notifikasi.
+
+```sh
+flutter run -d web-server --web-hostname=localhost --web-port=7357 --no-web-resources-cdn
+```
+
+Versi web menggunakan SQLite melalui WebAssembly dan menyimpan data lokal di IndexedDB. Dua berkas pendukung, web/sqlite3.wasm dan web/sqflite_sw.js, sudah disertakan. Jangan membuka web/index.html dengan klik ganda atau Live Server. Jika koneksi gagal, aturan tetap dapat dibuat. Data cuaca langsung membutuhkan akses internet.
+
+Untuk menguji penyimpanan, buat satu aturan, buka Notifikasi Aktif, tekan Ctrl+R dan periksa aturan tersebut lagi. GPS di Chrome bekerja setelah ikon lokasi ditekan dan izin diberikan. Untuk notifikasi desktop, gunakan profil Chrome biasa, buka Daftar Notifikasi, lalu tekan tombol lonceng dan berikan izin jika diminta. Biarkan tab terbuka. Penjadwalan WorkManager hanya berjalan di Android.
+
+### Jika aplikasi belum terbuka
+
+- Jika perintah flutter tidak dikenal, tambahkan folder bin dari Flutter SDK ke PATH, buka ulang VS Code, lalu jalankan flutter doctor.
+- Jika Chrome tidak terdeteksi, periksa flutter devices. Gunakan perintah web-server di atas untuk membuka aplikasi secara manual.
+- Jika muncul pesan No pubspec.yaml file found, buka folder bandung_weather yang benar.
+- Jika port 7357 sedang dipakai oleh sesi sebelumnya, hentikan sesi tersebut dengan q sebelum menjalankan ulang proyek.
+
+## Menjalankan di Android jika diperlukan
 
 1. Ekstrak ZIP, lalu buka direktori yang berisi `pubspec.yaml` di VS Code atau Android Studio. Folder Android sudah tersedia.
 2. Siapkan Flutter 3.50.4 stable, JDK 21, Android SDK Platform 37.0, 36 dan 35, Build Tools 36.0.0 serta NDK 28.2.13676358. Pastikan SDK Manager dapat mengunduh komponen yang dibutuhkan. Jalankan `flutter doctor -v`.
@@ -63,7 +95,7 @@ flutter build apk --release
 flutter build appbundle --release
 ```
 
-Build APK tersimpan di `build/app/outputs/flutter-apk/`. AAB tersimpan di `build/app/outputs/bundle/release/`. Gradle menggunakan kunci debug untuk penilaian kelas, termasuk mode release. Untuk pengujian SQLite di komputer, paket pengujian menggunakan SQLite sistem melalui FFI. Pada Linux sediakan libsqlite3.so dan pada Windows gunakan winsqlite3 bawaan. Android menggunakan sqflite. Folder web dari repositori awal tidak menjadi target pengujian.
+Build APK tersimpan di `build/app/outputs/flutter-apk/`. AAB tersimpan di `build/app/outputs/bundle/release/`. Gradle menggunakan kunci debug untuk penilaian kelas, termasuk mode release. Untuk pengujian SQLite di komputer, paket pengujian menggunakan SQLite sistem melalui FFI. Pada Linux sediakan libsqlite3.so dan pada Windows gunakan winsqlite3 bawaan. Android menggunakan sqflite. Untuk membangun versi web, jalankan flutter build web --no-web-resources-cdn. Hasilnya tersedia di build/web.
 
 ## Sumber
 

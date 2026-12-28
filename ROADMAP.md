@@ -1,5 +1,9 @@
 # Status BandungWeather
 
+## Android dan Chrome
+
+Versi ini menyertakan dukungan SQLite WebAssembly, IndexedDB, serta konfigurasi F5 di VS Code. Lihat README.md. Berkas Android, bukti build, gambar laporan dan checksum di docs berasal dari versi pengumpulan Android sebelumnya. Tidak ada APK atau AAB baru dalam paket sumber ini.
+
 ## Implementasi proyek
 
 | Komponen | Status | Pemeriksaan lanjutan |

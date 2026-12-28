@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_colors.dart';
@@ -146,8 +147,10 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
               const SizedBox(height: 12),
             ],
             const Text(
-              'Pilih lokasi dan kondisi cuaca yang ingin kamu pantau. '
-              'Peringatan dikirim jika salah satu kondisi terpenuhi saat pemeriksaan.',
+              kIsWeb
+                  ? 'Pilih kondisi cuaca. Untuk mengaktifkan notifikasi Chrome, tekan ikon lonceng di Daftar Notifikasi. Biarkan tab terbuka.'
+                  : 'Pilih lokasi dan kondisi cuaca yang ingin kamu pantau. '
+                        'Peringatan dikirim jika salah satu kondisi terpenuhi saat pemeriksaan.',
             ),
             const SizedBox(height: 16),
             TextFormField(

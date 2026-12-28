@@ -1,10 +1,19 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import 'services/db_native.dart'
+    if (dart.library.js_interop) 'services/db_web.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'controller.dart';
 import 'screens/splash_screen.dart';
 
-void main() => runApp(BandungWeatherApp(controller: Controller()));
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  configureDatabase();
+  runApp(BandungWeatherApp(controller: Controller()));
+}
 
 class BandungWeatherApp extends StatelessWidget {
   final Controller controller;
@@ -80,6 +89,19 @@ class BandungWeatherApp extends StatelessWidget {
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, page) {
+        if (!kIsWeb) return page!;
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        return ColoredBox(
+          color: dark ? const Color(0xff07111e) : const Color(0xffdce9f9),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: ClipRect(child: page),
+            ),
+          ),
+        );
+      },
       home: child,
     ),
   );

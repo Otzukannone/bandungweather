@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:sqflite/sqflite.dart';
 
 import '../models/notification_rule.dart';
@@ -11,7 +12,10 @@ class Storage {
   static Future<Storage> open({DatabaseFactory? factory, String? path}) async {
     final engine = factory ?? databaseFactory;
     final file =
-        path ?? '${await engine.getDatabasesPath()}/bandung_weather.db';
+        path ??
+        (kIsWeb
+            ? 'bandung_weather.db'
+            : '${await engine.getDatabasesPath()}/bandung_weather.db');
     return Storage(
       await engine.openDatabase(
         file,

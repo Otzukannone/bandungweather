@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/notification_rule.dart';
@@ -66,6 +67,8 @@ class NotificationListScreen extends StatelessWidget {
               final sent = await Alerts.testDelivery();
               message = sent
                   ? 'Pesan uji dikirim. Periksa panel notifikasi.'
+                  : kIsWeb
+                  ? 'Izinkan notifikasi di setelan situs Chrome.'
                   : 'Aktifkan izin notifikasi di Android.';
             } catch (_) {
               message = 'Pesan uji gagal dikirim.';

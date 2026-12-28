@@ -1,0 +1,5 @@
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+*.wasm binary
+*.jar binary
+*.png binary

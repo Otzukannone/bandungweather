@@ -1,3 +1,7 @@
+import 'browser_stub.dart'
+    if (dart.library.js_interop) 'browser_notifications.dart'
+    as browser;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:workmanager/workmanager.dart';
@@ -60,6 +64,7 @@ class Alerts {
   }
 
   static Future<bool> permission({bool request = false}) async {
+    if (kIsWeb) return browser.allowed(request: request);
     if (!isAndroid) return false;
     await init();
     final android = plugin
@@ -81,6 +86,14 @@ class Alerts {
 
   static Future<bool> testDelivery() async {
     if (!await permission(request: true)) return false;
+    if (kIsWeb) {
+      browser.show(
+        0,
+        'BandungWeather • Uji notifikasi',
+        'Notifikasi Chrome aktif. Ini adalah pesan uji.',
+      );
+      return true;
+    }
     await plugin.show(
       id: 0,
       title: 'BandungWeather • Uji notifikasi',
@@ -91,7 +104,7 @@ class Alerts {
   }
 
   static Future<void> check(Storage store, List<Weather> values) async {
-    if (!isAndroid || values.isEmpty) return;
+    if ((!isAndroid && !kIsWeb) || values.isEmpty) return;
     final rows = await store.db.query('rules');
     if (rows.isEmpty || !await permission()) return;
     final latest = {for (final w in values) w.location: w};
@@ -115,13 +128,19 @@ class Alerts {
       );
       if (n != 1) continue;
       try {
-        await plugin.show(
-          id: rule.id!,
-          title: '${rule.name} • ${rule.location}',
-          body:
-              "${hits.join(', ')} · ${numeric(weather.temp)}°C · ${clock(weather.time)} WIB",
-          notificationDetails: details,
-        );
+        final title = '${rule.name} • ${rule.location}';
+        final body =
+            "${hits.join(', ')} · ${numeric(weather.temp)}°C · ${clock(weather.time)} WIB";
+        if (kIsWeb) {
+          browser.show(rule.id!, title, body);
+        } else {
+          await plugin.show(
+            id: rule.id!,
+            title: title,
+            body: body,
+            notificationDetails: details,
+          );
+        }
       } catch (_) {
         await store.db.rawUpdate(
           'UPDATE rules SET lastAlert=NULL WHERE id=? AND lastAlert=?',
