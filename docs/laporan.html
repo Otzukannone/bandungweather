@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><title>BandungWeather • Laporan Pemrograman Mobile</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#e8eef6;font:11pt/1.45 Arial,sans-serif;color:#203346;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{position:relative;max-width:210mm;min-height:296mm;margin:18px auto;background:white;padding:18mm 18mm 20mm;break-after:page}section:last-child{break-after:auto}section:after{position:absolute;bottom:10mm;left:18mm;right:18mm;content:"BANDUNGWEATHER    /    SMART ENVIRONMENT                                  " attr(data-page);white-space:pre;font:bold 9pt monospace;letter-spacing:1.1px;color:#526b84;border-top:1px solid #cbd8e1;padding-top:3mm}
+header{font-size:9pt;text-transform:uppercase;letter-spacing:1.5px;color:#176dc4;font-weight:bold;border-left:4px solid #1976d2;padding-left:10px;margin-bottom:11mm}
+h1,h2,h3{line-height:1.15;letter-spacing:-.5px;color:#0a2f54}h1{font-size:36pt;letter-spacing:-2px;margin:7mm 0 3mm}h2{font-size:22pt;margin:0 0 6mm}h3{font-size:14pt;margin:7mm 0 2mm}p{margin:0 0 4mm}table{border-collapse:collapse;width:100%;font-size:10pt;margin:3mm 0 6mm}th,td{padding:2.5mm 3mm;text-align:left;border-bottom:1px solid #d9e6f1;vertical-align:top}th{background:#095eb1;color:white}td:first-child{font-weight:bold}small,.caption{font-size:9.5pt;color:#47627d}a{color:#095eb1}em{font-style:normal;color:#176dc4}b{color:#103d67}
+[contenteditable]{display:inline-block;min-width:20mm;min-height:6mm;background:#e5f3ff;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}td[contenteditable]{display:table-cell}figure{margin:0;display:flex;gap:4mm}figure img{width:calc((100% - 8mm)/3);border:1px solid #cedfea;border-radius:4mm;align-self:start}figcaption{font-size:9pt;color:#436079;text-align:center;margin:2mm 0 7mm}.note{background:#eef6fe;padding:4mm 5mm;border-radius:3mm;margin-top:4mm}aside{max-width:210mm;margin:auto;padding:12px;color:#193d5e}button{padding:8px 14px;background:#1466bc;color:white;border:none;border-radius:8px;margin-left:10px}
+@media print{body{background:white}section{margin:0;min-height:296mm}aside{display:none}[contenteditable]{background:white;padding:0}}
+</style>
+<aside>Lengkapi kolom biru. Perubahan hanya berlaku selama halaman ini terbuka. <button onclick="window.print()">Cetak / Simpan PDF</button></aside>
+<section data-page="01">
+<header>Institut Teknologi Nasional Bandung &nbsp; / &nbsp; Pemrograman Mobile</header>
+<img src="../assets/logo.png" width="124" style="width:138px;height:138px;border-radius:24px" alt="Logo aplikasi">
+<h1>BandungWeather</h1>
+<p style="font-size:18pt;line-height:1.3">Pemantauan cuaca di Kota Bandung</p>
+<p><b>Asesmen akhir semester</b> &nbsp; / &nbsp; Smart City Bandung &nbsp; / &nbsp; Smart Environment</p>
+<div style="margin-top:23mm">Kelas &nbsp; <span contenteditable>Isi kelas</span> &nbsp;&nbsp; Kelompok &nbsp; <span contenteditable>Isi kelompok</span></div>
+<h3>Anggota kelompok</h3>
+<table><tr><th>No.</th><th>Nama mahasiswa</th><th>NIM</th></tr>
+<tr><td>1</td><td contenteditable>Nama anggota 1</td><td contenteditable>NIM 1</td></tr>
+<tr><td>2</td><td contenteditable>Nama anggota 2</td><td contenteditable>NIM 2</td></tr>
+<tr><td>3</td><td contenteditable>Nama anggota 3</td><td contenteditable>NIM 3</td></tr>
+<tr><td>4</td><td contenteditable>Jika ada</td><td contenteditable>—</td></tr></table>
+<p class="caption" style="margin-top:12mm">Android &nbsp; / &nbsp; Flutter dan Dart &nbsp; / &nbsp; Versi 1.0.0+1</p>
+</section>
+<section data-page="02">
+<header>Perumusan masalah dan solusi</header>
+<h2>1. Pendahuluan</h2>
+<p>Seorang mahasiswa yang tinggal di Sukajadi dan berkuliah di Coblong perlu mengetahui kondisi di lokasi keberangkatan dan tujuan. Ringkasan cuaca tingkat kota saja tidak memperlihatkan titik acuan, waktu pembaruan, atau kondisi yang ingin dipantau pada masing-masing lokasi.</p>
+<p>BandungWeather membantu warga, mahasiswa, dan pekerja membandingkan cuaca beberapa kecamatan sebelum beraktivitas. Pengguna dapat menyimpan lokasi dan mengatur pemberitahuan berdasarkan ambang hujan, suhu, atau angin yang relevan dengan kegiatannya.</p>
+<h2 style="margin-top:11mm">2. Perancangan</h2>
+<p>Setelah halaman pembuka tampil selama tiga detik, pengguna masuk ke Beranda. Navigasi bawah menyediakan tiga tujuan utama. Halaman daftar dan perbandingan dibuka dari konteks lokasi atau aturan yang dipilih.</p>
+<table><tr><th>Jalur</th><th>Tindakan pengguna</th></tr>
+<tr><td>Beranda</td><td>Memilih titik lokasi, melihat cuaca terkini, memperbarui data, membandingkan sumber, atau mengganti tema.</td></tr>
+<tr><td>Monitoring</td><td>Menambah lokasi, mencari kecamatan, membuka detail, dan menghentikan pemantauan suatu lokasi.</td></tr>
+<tr><td>Monitoring → Riwayat</td><td>Memeriksa pembacaan yang pernah diambil berdasarkan lokasi dan waktu WIB.</td></tr>
+<tr><td>Atur Notifikasi</td><td>Mengisi nama, lokasi, kondisi, tanggal mulai dan durasi. Form menolak isian penting yang kosong.</td></tr>
+<tr><td>Beranda → Notifikasi Aktif</td><td>Melihat, menambah, mengubah dan menghapus aturan. Penghapusan memerlukan konfirmasi.</td></tr></table>
+<h3>Struktur data lokal</h3>
+<p>SQLite menyimpan aturan dalam tabel <em>rules</em>. Setiap aturan memiliki ID untuk membedakan dua aturan bernama sama. Tabel <em>watched</em> menyimpan lokasi yang dipantau, <em>readings</em> menyimpan pasangan lokasi dan waktu, sedangkan <em>preferences</em> menyimpan pilihan tema.</p>
+</section>
+<section data-page="03">
+<header>Antarmuka dan pengolahan data</header>
+<h2>3. Implementasi</h2>
+<figure><img src="tampilan/01-splash.png"><img src="tampilan/02-beranda.png"><img src="tampilan/03-monitoring.png"></figure>
+<figcaption>Gambar 1–3. Halaman pembuka, ringkasan cuaca dan pemantauan beberapa kecamatan.</figcaption>
+<h3>Penentuan titik cuaca</h3>
+<p>Jika izin lokasi tersedia, aplikasi memilih titik kelurahan terdekat dari 30 titik acuan. Ketika GPS tidak aktif, pengguna dapat memilih kecamatan secara manual. Koordinat perangkat digunakan untuk perhitungan lokal. Permintaan cuaca menggunakan titik acuan yang telah ditentukan.</p>
+<h3>Pembacaan dan perbandingan</h3>
+<p>Open-Meteo menyediakan suhu, kelembapan, kecepatan angin, presipitasi dan suhu minimum serta maksimum. Panel perbandingan menampilkan prakiraan BMKG dengan waktu terdekat dan mendukung WeatherAPI jika kunci tersedia. Setiap sumber menampilkan waktunya sendiri karena periode pembacaan dapat berbeda.</p>
+<p class="caption">Gambar antarmuka dalam laporan ini dirender dari widget Flutter dengan data Open-Meteo 28 Desember 2026 pukul 12.45 WIB dan contoh aturan. Pengujian pada ponsel dicatat terpisah.</p>
+</section>
+<section data-page="04">
+<header>Riwayat dan pemberitahuan</header>
+<h2>Penyimpanan dan aturan cuaca</h2>
+<figure><img src="tampilan/04-riwayat.png"><img src="tampilan/05-form.png"><img src="tampilan/06-daftar.png"></figure>
+<figcaption>Gambar 4–6. Riwayat pembacaan, form dengan lima masukan, dan daftar aturan.</figcaption>
+<h3>Validasi dan perubahan data</h3>
+<p>Nama, minimal satu kondisi, dan tanggal mulai wajib diisi. Lokasi dan durasi memiliki pilihan awal. Pengguna memilih tanggal melalui DatePicker. SnackBar memberikan umpan balik setelah penyimpanan atau penghapusan. AlertDialog memungkinkan pengguna membatalkan penghapusan sebelum data berubah.</p>
+<h3>Pemeriksaan kondisi</h3>
+<p>Aturan berlaku sejak tanggal mulai selama satu hari, satu minggu, satu bulan, atau tanpa batas akhir. Notifikasi dapat dikirim jika salah satu kondisi terpilih terpenuhi, yaitu presipitasi ≥ 1 mm, suhu ≥ 32 °C, suhu ≤ 20 °C atau angin ≥ 25 km/jam.</p>
+<p>WorkManager menjadwalkan pemeriksaan berkala setiap 30 menit ketika jaringan tersedia. Android dapat menunda pekerjaan tersebut. Pembacaan yang berusia satu jam atau lebih tidak digunakan untuk peringatan. Pengiriman dibatasi satu kali per aturan dalam dua jam.</p>
+</section>
+<section data-page="05">
+<header>Verifikasi aplikasi</header>
+<h2>4. Pengujian</h2>
+<p>Enam pengujian otomatis dijalankan dengan Flutter Test. Pengujian basis data memakai berkas SQLite sementara. Pengujian antarmuka menggunakan pengendali uji. Analisis statis Flutter tidak menemukan masalah.</p>
+<table><tr><th style="width:28%">Skenario</th><th>Hasil</th><th>Bukti pengujian</th></tr>
+<tr><td>CRUD dan persistensi</td><td>Lulus</td><td>Data ditambah, dibaca, diubah, dibuka kembali dan dihapus. Hasil penghapusan bertahan setelah basis data dibuka ulang.</td></tr>
+<tr><td>Ambang dan durasi</td><td>Lulus</td><td>Tanggal mendatang, batas akhir, ambang inklusif, lokasi berbeda dan data kedaluwarsa diperiksa.</td></tr>
+<tr><td>Koneksi terputus</td><td>Lulus</td><td>Simulasi respons HTTP 503 mempertahankan pembacaan lama. Tambah dan hapus aturan tetap berfungsi.</td></tr>
+<tr><td>Koordinat</td><td>Lulus</td><td>Setiap titik menghasilkan lokasi referensinya. Satu koordinat luar kota dikenali di luar batas perkiraan.</td></tr>
+<tr><td>Format respons API</td><td>Lulus</td><td>Respons simulasi untuk ketiga sumber diuji. Data Open-Meteo dan BMKG turut diperiksa melalui permintaan terpisah.</td></tr>
+<tr><td>Interaksi antarmuka</td><td>Lulus</td><td>Splash, navigasi, pencarian, validasi, pemilihan tanggal, tambah, edit, SnackBar dan dialog hapus diuji.</td></tr></table>
+<h3>Uji APK Release pada ponsel Android</h3>
+<p>Model perangkat <span contenteditable>Isi model</span> &nbsp; Versi Android <span contenteditable>Isi versi</span> &nbsp; Tanggal <span contenteditable>Isi tanggal</span></p>
+<table><tr><th>Uji manual</th><th>Status dan bukti</th></tr>
+<tr><td>Instalasi dan pembukaan APK</td><td contenteditable>Belum diuji pada ponsel</td></tr>
+<tr><td>Tutup dan buka kembali aplikasi</td><td contenteditable>Belum diuji pada ponsel</td></tr>
+<tr><td>GPS aktif, ditolak, dan di luar kota</td><td contenteditable>Belum diuji pada ponsel</td></tr>
+<tr><td>Izin, pesan uji dan notifikasi berkala</td><td contenteditable>Belum diuji pada ponsel</td></tr></table>
+</section>
+<section data-page="06">
+<header>Distribusi dan rancangan publikasi</header>
+<h2>5. Build dan Play Store</h2>
+<p>Proyek menggunakan Flutter 3.50.4 dan Dart 3.14.4. Identitas paket adalah <b>fishkannone3.bandung_weather</b> dengan versi 1.0.0+1.</p>
+<table><tr><th>Berkas</th><th>Ukuran</th><th>Status</th><th>Fungsi</th><th>Instal langsung</th></tr>
+<tr><td>APK Debug</td><td>167,81 MB</td><td>Berhasil</td><td>Pengembangan dan pemeriksaan kesalahan</td><td>Ya</td></tr>
+<tr><td>APK Release</td><td>55,21 MB</td><td>Berhasil</td><td>Pengujian versi teroptimasi pada ponsel</td><td>Ya</td></tr>
+<tr><td>AAB Release</td><td>54,93 MB</td><td>Berhasil</td><td>Paket distribusi Android</td><td>Tidak</td></tr></table>
+<p class="caption">Ukuran menggunakan MB desimal. Penandatanganan memakai kunci debug untuk penilaian kelas. Publikasi aktual memerlukan konfigurasi penandatanganan tersendiri.</p>
+<div style="display:flex;gap:6mm;align-items:center;margin-top:13mm"><img width="90" src="../assets/logo.png" style="width:90px;height:90px;border-radius:18px"><div><b style="font-size:17pt">BandungWeather</b><br>Cuaca &nbsp; / &nbsp; Android<br>Pantau cuaca Bandung dan atur peringatan hujan, suhu, serta angin.</div></div>
+<h3>Deskripsi aplikasi</h3>
+<p>Bandingkan cuaca beberapa kecamatan di Kota Bandung, periksa riwayat pembacaan dan tentukan kondisi yang ingin dipantau. Pilih lokasi secara manual atau gunakan GPS untuk mencari titik terdekat. Aturan dan riwayat tetap tersedia di perangkat ketika koneksi terputus.</p>
+<h3>Aset dan atribusi</h3>
+<p>Ikon berukuran 512 × 512 piksel terdapat di assets/logo.png. Enam pratinjau antarmuka tersedia di docs/tampilan. Aplikasi menggunakan data <a href="https://open-meteo.com/">Open-Meteo</a> dengan atribusi <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> dan prakiraan <a href="https://www.bmkg.go.id/data/prakiraan-cuaca">BMKG</a>. Integrasi <a href="https://www.weatherapi.com/">WeatherAPI</a> bersifat opsional.</p>
+</section>
+<section data-page="07">
+<header>Penutup dan lampiran</header>
+<h2>6. Kontribusi anggota</h2>
+<table><tr><th>Anggota</th><th>Kontribusi aktual dan bukti pekerjaan</th></tr>
+<tr><td contenteditable>Anggota 1</td><td contenteditable>Isi bagian yang dikerjakan dan diuji</td></tr>
+<tr><td contenteditable>Anggota 2</td><td contenteditable>Isi bagian yang dikerjakan dan diuji</td></tr>
+<tr><td contenteditable>Anggota 3</td><td contenteditable>Isi bagian yang dikerjakan dan diuji</td></tr>
+<tr><td contenteditable>Anggota 4 jika ada</td><td contenteditable>—</td></tr></table>
+<h2 style="margin-top:12mm">7. Kesimpulan</h2>
+<p>BandungWeather menyediakan ringkasan cuaca, pemantauan beberapa kecamatan, riwayat lokal dan pengelolaan aturan pemberitahuan. Pengujian SQLite membuktikan perubahan data bertahan setelah basis data ditutup dan dibuka kembali. Pengujian antarmuka menunjukkan bahwa pengguna dapat mengisi, mengubah, serta menghapus aturan melalui menu aplikasi.</p>
+<p>Satu titik kelurahan mewakili setiap kecamatan sehingga hasil dapat berbeda dari keadaan di lokasi pengguna. Pembaruan memerlukan internet dan pelaksanaan pekerjaan latar belakang bergantung pada Android. Aplikasi disiapkan untuk membantu perencanaan kegiatan harian.</p>
+<h3>Lampiran pengumpulan</h3>
+<p>Folder Google Drive berisi source ZIP, dua APK, AAB dan aset publikasi<br><span contenteditable>Masukkan tautan folder</span></p>
+<p>Video demonstrasi akhir kelompok berdurasi 5–10 menit<br><span contenteditable>Masukkan tautan video</span></p>
+<p>Rekap video progres mingguan<br><span contenteditable>Masukkan tautan per pekan atau tautan rekap</span></p>
+<p>Tautan laporan<br><span contenteditable>Masukkan tautan laporan</span></p>
+</section></html>
