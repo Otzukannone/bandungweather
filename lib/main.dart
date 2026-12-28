@@ -3,7 +3,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'services/db_native.dart'
     if (dart.library.js_interop) 'services/db_web.dart';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_colors.dart';
 import 'controller.dart';
@@ -86,9 +87,16 @@ class BandungWeatherApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: controller.mode,
-      locale: const Locale('id', 'ID'),
-      supportedLocales: const [Locale('id', 'ID')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: const Locale('id'),
+      supportedLocales: const [
+        Locale('id'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, page) {
         if (!kIsWeb) return page!;
         final dark = Theme.of(context).brightness == Brightness.dark;

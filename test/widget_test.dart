@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:bandung_weather/main.dart';
 import 'package:bandung_weather/controller.dart';
 import 'package:bandung_weather/models/notification_rule.dart';

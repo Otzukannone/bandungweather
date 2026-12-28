@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../app_colors.dart';
 import '../controller.dart';
@@ -7,6 +7,7 @@ import '../data/locations.dart';
 import '../models/weather.dart';
 import '../models/notification_rule.dart';
 import '../services/location_service.dart';
+import 'bandung_radar_map.dart';
 import 'notification_list_screen.dart';
 import 'weather_detail.dart';
 
@@ -303,21 +304,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           if (c.warning != null) Text(c.warning!),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => detail(context, c, c.selected),
-                  icon: const Icon(Icons.compare_arrows_rounded),
-                  label: const Text('Bandingkan sumber'),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Perbarui cuaca',
-                onPressed: c.busy ? null : c.refresh,
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-            ],
+          const SizedBox(height: 8),
+          const BandungRadarMap(),
+          const SizedBox(height: 2),
+          TextButton.icon(
+            onPressed: () => detail(context, c, c.selected),
+            icon: const Icon(Icons.compare_arrows_rounded),
+            label: const Text('Bandingkan sumber'),
           ),
           Text(
             'Open-Meteo · ${c.selected.village}, ${c.selected.name}',

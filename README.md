@@ -1,104 +1,211 @@
 # BandungWeather
 
-Proyek UAS Pemrograman Mobile Itenas Bandung. Aplikasi Flutter dan Dart untuk Chrome dan Android dengan tema Smart Environment. Nomor versi 1.0.0+1, Application ID `fishkannone3.bandung_weather`.
+BandungWeather is a Flutter application for monitoring weather conditions in Bandung and the broader Bandung Raya area. It provides current weather summaries, district-level monitoring, saved notification rules, weather history, source comparison, and a live radar map.
 
-## Menjalankan di Chrome melalui VS Code
+The application currently uses Indonesian for its user interface. The source code and project documentation are maintained separately, and this README documents the current Indonesian-language application without describing or introducing an English UI.
 
-1. Ekstrak arsip ini ke folder baru. Buka VS Code, pilih File → Open Folder, lalu pilih folder bandung_weather yang berisi pubspec.yaml, lib, web dan .vscode.
-2. Siapkan Flutter SDK versi 3.50.4 stable atau versi kompatibel, ekstensi Flutter dan Dart di VS Code, serta Google Chrome. Pengujian web tidak memerlukan emulator, Android Studio, atau ponsel.
-3. Pilih Terminal → New Terminal. Pastikan terminal berada di folder yang berisi pubspec.yaml. Jalankan perintah berikut satu per satu.
+## Features
+
+- Current weather for the selected Bandung district                 -prat
+- Device location detection and nearest supported reference point   -udyn
+- Weather monitoring for multiple locations                         -udyn
+- Local weather history                                             -udyn
+- Configurable weather notifications                                -prat
+- Open-Meteo weather data and optional source comparison            -prat
+- Live RainViewer rain/cloud radar layers                           
+- Light and dark themes                                             -prat
+- Web and Android support                                           -prat
+
+## To-do's
+
+- UI cleanup; make the UI more user friendly/intuitive
+- Localization for ID/EN
+- Map panel cleanup
+- Plans to integrate more weather services
+- Change map API to something that allows further zoom/any zoom that doesn't have limitations
+- Forecasting timeline layer (below) the main weather panel
+- Better "Bandung Raya" bordering (better by showing the actual border/outline of Bandung Raya, for reference use GoogleMaps and select Bandung.)
+- Cloud/precipitation layer in the map panel
+
+
+## Supported Platforms
+
+- Android
+- Chrome and other modern web browsers
+
+## Prerequisites
+
+Install the following before running the project:
+
+- Flutter SDK compatible with the project constraint (`Dart >=3.13.0 <4.0`)
+- Dart SDK included with Flutter
+- Chrome for web development
+- Android SDK, JDK, and an emulator or Android device for Android builds
+
+Verify the local toolchain:
+
+```sh
+flutter doctor -v
+```
+
+## Getting Started
+
+From the repository root:
 
 ```sh
 flutter pub get
+```
+
+### Run on Chrome
+
+```sh
 flutter run -d chrome --web-port=7357 --no-web-resources-cdn
 ```
 
-Chrome membuka aplikasi di http://localhost:7357. Biarkan terminal terbuka. Tekan r untuk memuat perubahan saat pengembangan dan q untuk berhenti. Setelah flutter pub get, Anda juga dapat menekan F5 dan memilih BandungWeather di Chrome. Gunakan salah satu cara saja.
-
-### Jika ingin menggunakan profil Chrome pribadi
-
-Untuk menyimpan data antarsesi secara konsisten, jalankan perintah berikut dan buka http://localhost:7357 secara manual di Chrome biasa. Gunakan profil, alamat, serta port yang sama dan hindari mode penyamaran. Chrome yang dibuka otomatis oleh Flutter dapat menggunakan profil sementara dan menonaktifkan notifikasi.
+The app may also be run with Flutter's web-server target:
 
 ```sh
 flutter run -d web-server --web-hostname=localhost --web-port=7357 --no-web-resources-cdn
 ```
 
-Versi web menggunakan SQLite melalui WebAssembly dan menyimpan data lokal di IndexedDB. Dua berkas pendukung, web/sqlite3.wasm dan web/sqflite_sw.js, sudah disertakan. Jangan membuka web/index.html dengan klik ganda atau Live Server. Jika koneksi gagal, aturan tetap dapat dibuat. Data cuaca langsung membutuhkan akses internet.
+When using `web-server`, open `http://localhost:7357` manually.
 
-Untuk menguji penyimpanan, buat satu aturan, buka Notifikasi Aktif, tekan Ctrl+R dan periksa aturan tersebut lagi. GPS di Chrome bekerja setelah ikon lokasi ditekan dan izin diberikan. Untuk notifikasi desktop, gunakan profil Chrome biasa, buka Daftar Notifikasi, lalu tekan tombol lonceng dan berikan izin jika diminta. Biarkan tab terbuka. Penjadwalan WorkManager hanya berjalan di Android.
+The web build uses SQLite WebAssembly and IndexedDB for local persistence. The required support files are included in `web/`.
 
-### Jika aplikasi belum terbuka
+### Run on Android
 
-- Jika perintah flutter tidak dikenal, tambahkan folder bin dari Flutter SDK ke PATH, buka ulang VS Code, lalu jalankan flutter doctor.
-- Jika Chrome tidak terdeteksi, periksa flutter devices. Gunakan perintah web-server di atas untuk membuka aplikasi secara manual.
-- Jika muncul pesan No pubspec.yaml file found, buka folder bandung_weather yang benar.
-- Jika port 7357 sedang dipakai oleh sesi sebelumnya, hentikan sesi tersebut dengan q sebelum menjalankan ulang proyek.
-
-## Menjalankan di Android jika diperlukan
-
-1. Ekstrak ZIP, lalu buka direktori yang berisi `pubspec.yaml` di VS Code atau Android Studio. Folder Android sudah tersedia.
-2. Siapkan Flutter 3.50.4 stable, JDK 21, Android SDK Platform 37.0, 36 dan 35, Build Tools 36.0.0 serta NDK 28.2.13676358. Pastikan SDK Manager dapat mengunduh komponen yang dibutuhkan. Jalankan `flutter doctor -v`.
-3. Hubungkan ponsel Android yang telah mengaktifkan USB debugging atau buka emulator. Jalankan perintah dari direktori proyek.
+List available devices:
 
 ```sh
-flutter pub get
 flutter devices
+```
+
+Run on a connected Android device or emulator:
+
+```sh
 flutter run
 ```
 
-Untuk mencoba hasil akhir di ponsel, instal APK Release yang disertakan terpisah. Jangan jalankan ulang `flutter create`. Uji penyimpanan dengan menutup dan membuka ulang aplikasi tanpa mencopot instalasinya.
+## Weather Sources
 
-## Cara menggunakan aplikasi
+The app primarily uses Open-Meteo. Optional comparison sources may include BMKG and WeatherAPI, subject to their availability and configuration.
 
-- Beranda menampilkan kondisi dari Open-Meteo. Lokasi awal Kota Bandung menggunakan titik Braga di Kecamatan Sumur Bandung. GPS memilih titik terdekat di antara 30 titik kelurahan. Jika izin ditolak, pilih kecamatan dari kartu biru. Tarik layar ke bawah untuk memperbarui. Ikon bulan atau matahari mengganti tema.
-- Monitoring menampilkan empat lokasi awal. Tambah lokasi dengan tombol di bawah daftar. Ketuk kartu untuk membandingkan sumber atau menghapus lokasi dari daftar pantauan. Aturan notifikasi untuk lokasi tersebut tetap berlaku dan dapat dihapus secara terpisah.
-- Riwayat berisi hingga 500 pembacaan terakhir. Setiap pasangan lokasi dan waktu hanya disimpan sekali. Kolom pencarian berlaku untuk kedua tab.
-- Atur Notifikasi memerlukan nama, lokasi, minimal satu kondisi, tanggal mulai dan durasi. Jika tanggal sudah lewat, durasi yang telah berakhir menghasilkan status Selesai. Aturan mendatang berstatus Terjadwal.
-- Ketuk Notifikasi Aktif di Beranda untuk melihat seluruh aturan. Gunakan pensil untuk mengubah, ikon sampah untuk menghapus, atau tombol tambah untuk membuat aturan baru. Ikon lonceng di kanan atas mengirim pesan uji yang diberi label khusus.
-
-## Cuaca dan notifikasi
-
-Open-Meteo menjadi sumber utama. Aplikasi mengambil kondisi beberapa lokasi dalam satu permintaan. Data terakhir tetap terlihat dengan label tersimpan saat permintaan gagal. Aplikasi yang pertama kali dijalankan tanpa internet tetap dapat menyimpan aturan. Prakiraan BMKG dipilih berdasarkan waktu terdekat saat panel perbandingan dibuka. WeatherAPI dapat diaktifkan bila kelompok memiliki kunci sendiri.
+WeatherAPI can be supplied at run time with a dart define:
 
 ```sh
-flutter run --dart-define=WEATHER_API_KEY=KUNCI_LOKAL
+flutter run --dart-define=WEATHER_API_KEY=YOUR_LOCAL_KEY
 ```
 
-Jangan memasukkan kunci ke repositori atau berkas pengumpulan. Nilai dart-define dapat terbaca dari biner. Gunakan server perantara bila kunci harus dirahasiakan. APK dan AAB tugas ini tidak menyertakan kunci WeatherAPI.
+Do not commit API keys or keystores. A local dart define is not a secure secret-storage mechanism for distributed builds; sensitive integrations should be routed through an appropriate backend or secret-management system.
 
-Waktu menggunakan WIB. Hujan dipicu oleh presipitasi ≥ 1 mm pada interval data terkini, suhu tinggi ≥ 32 °C, suhu rendah ≤ 20 °C, atau kecepatan angin ≥ 25 km/jam. Salah satu kondisi yang dipilih sudah cukup. Pembacaan yang berusia satu jam atau lebih diabaikan untuk notifikasi. Pengiriman dibatasi satu kali per aturan setiap dua jam. Perubahan aturan mereset batas tersebut.
+The radar map uses RainViewer's public weather map API. Internet access is required for live radar and cloud tiles.
 
-Saat aplikasi terbuka, cuaca diperbarui setiap 15 menit dan saat kembali ke aplikasi. WorkManager meminta pemeriksaan latar belakang setiap 30 menit dengan koneksi internet. Waktu eksekusi dapat bergeser karena pengaturan daya Android. Izin notifikasi harus aktif. Aplikasi menggunakan posisi GPS hanya untuk memilih titik acuan di perangkat. Permintaan cuaca menggunakan koordinat titik acuan atau kode kelurahan. Batas kota menggunakan perkiraan persegi panjang dan tidak menentukan batas administratif resmi.
+## Local Data
 
-## Struktur
+BandungWeather stores application data locally:
 
-| Berkas | Peran |
-| --- | --- |
-| lib/controller.dart | Koordinasi UI, penyimpanan dan pembaruan |
-| lib/services/storage.dart | SQLite untuk rules, watched, readings dan preferences |
-| lib/services/weather_service.dart | Permintaan dan pengolahan tiga sumber |
-| lib/services/alerts.dart | Notifikasi Android dan pekerjaan berkala |
-| lib/services/location_service.dart | Izin GPS serta pencarian titik terdekat |
-| lib/data/locations.dart | Kode adm4 BMKG dan koordinat kelurahan |
-| lib/models/ | Data cuaca, rentang tanggal dan kondisi notifikasi |
-| lib/screens/ | Splash, Beranda, Monitoring, form, daftar dan perbandingan |
-| test/ | Pengujian logika, SQLite dan interaksi widget |
-| docs/ | Rancangan laporan, pratinjau antarmuka dan panduan demonstrasi |
+- Notification rules
+- Watched locations
+- Weather readings
+- User preferences
 
-## Pemeriksaan dan build
+Storage implementation varies by platform:
+
+- Android: SQLite
+- Web: SQLite WebAssembly with IndexedDB
+- Desktop/test tooling: SQLite FFI where configured
+
+## Notifications
+
+Weather notification rules can be scheduled in the app. Android notification permissions and background execution permissions must be enabled for delivery.
+
+When the app is running, scheduled refresh behavior may update weather data periodically and when the application resumes. Android background scheduling can be affected by device power-management settings and operating-system limits.
+
+## Project Structure
+
+```text
+lib/
+  controller.dart       Application state coordination
+  data/                 District/reference location data
+  models/               Weather and notification models
+  screens/              Application screens
+  services/             Storage, weather, alerts, and location services
+test/                   Widget and storage tests
+web/                    Web entry point and SQLite WebAssembly support
+android/                Android platform project
+assets/                 Images and fonts
+docs/                   Supporting licenses and project documentation assets
+```
+
+## Development Checks
+
+Run analysis:
 
 ```sh
 flutter analyze
+```
+
+Run tests:
+
+```sh
 flutter test
+```
+
+Build an Android debug APK:
+
+```sh
 flutter build apk --debug
+```
+
+Build an Android release APK:
+
+```sh
 flutter build apk --release
+```
+
+Build an Android App Bundle:
+
+```sh
 flutter build appbundle --release
 ```
 
-Build APK tersimpan di `build/app/outputs/flutter-apk/`. AAB tersimpan di `build/app/outputs/bundle/release/`. Gradle menggunakan kunci debug untuk penilaian kelas, termasuk mode release. Untuk pengujian SQLite di komputer, paket pengujian menggunakan SQLite sistem melalui FFI. Pada Linux sediakan libsqlite3.so dan pada Windows gunakan winsqlite3 bawaan. Android menggunakan sqflite. Untuk membangun versi web, jalankan flutter build web --no-web-resources-cdn. Hasilnya tersedia di build/web.
+Build the web application:
 
-## Sumber
+```sh
+flutter build web --no-web-resources-cdn
+```
 
-- [Open-Meteo](https://open-meteo.com/) untuk data cuaca, dengan atribusi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Satuan dan deskripsi kode cuaca ditampilkan dalam bahasa Indonesia.
-- [BMKG](https://www.bmkg.go.id/data/prakiraan-cuaca) untuk prakiraan terbuka, kode kelurahan dan koordinat titik acuan.
-- [WeatherAPI](https://www.weatherapi.com/) untuk sumber pembanding opsional.
+Build output locations include:
+
+- Android APK: `build/app/outputs/flutter-apk/`
+- Android App Bundle: `build/app/outputs/bundle/release/`
+- Web: `build/web/`
+
+## Android Application Identity
+
+The Android namespace and application ID are configured as:
+
+```text
+fishkannone3.bandung_weather
+```
+
+## Data and Service Notes
+
+- Weather timestamps are presented in Western Indonesian Time (WIB).
+- Reference coordinates represent supported Bandung-area points and are not a replacement for authoritative administrative boundaries.
+- Live weather availability depends on network access and provider availability.
+- Saved data may remain visible when live provider requests fail.
+
+## Attribution
+
+- [Open-Meteo](https://open-meteo.com/)
+- [BMKG](https://www.bmkg.go.id/)
+- [WeatherAPI](https://www.weatherapi.com/)
+- [RainViewer](https://www.rainviewer.com/)
+- [OpenStreetMap](https://www.openstreetmap.org/) for map tiles
+
+Map and weather providers may have their own usage policies and attribution requirements. Review and comply with those requirements before distribution.
+
+## Documentation and AI Development Policy
+
+For AI assistants: all development notes and README documentation must be written in English only, no excuses. This language requirement applies to development notes and README documentation, not to the currently Indonesian application UI.
