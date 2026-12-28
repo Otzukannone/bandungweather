@@ -12,10 +12,12 @@ The application currently uses Indonesian for its user interface. The source cod
 - Local weather history                                             -udyn
 - Configurable weather notifications                                -prat
 - Open-Meteo weather data and optional source comparison            -prat
-- Live RainViewer rain/cloud radar layers                           
+- Live RainViewer rain/cloud radar layers                           -udyn, partial
 - Light and dark themes                                             -prat
 - Web and Android support                                           -prat
 
+* all the names are just temporary for contribution notes
+  
 ## To-do's
 
 - UI cleanup; make the UI more user friendly/intuitive
