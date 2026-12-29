@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../l10n.dart';
+import '../data/bandung_border.dart';
 
 class BandungRadarMap extends StatefulWidget {
   const BandungRadarMap({super.key});
@@ -15,20 +16,7 @@ class BandungRadarMap extends StatefulWidget {
 }
 
 class _BandungRadarMapState extends State<BandungRadarMap> {
-  static final _bandungRaya = LatLngBounds(
-    LatLng(-7.08, 107.42),
-    LatLng(-6.72, 107.82),
-  );
-
-  static final _focusPolygon = [
-    const LatLng(-6.75, 107.48),
-    const LatLng(-6.72, 107.63),
-    const LatLng(-6.76, 107.77),
-    const LatLng(-6.92, 107.79),
-    const LatLng(-7.08, 107.72),
-    const LatLng(-7.06, 107.53),
-    const LatLng(-6.91, 107.43),
-  ];
+  static final _bandungRaya = LatLngBounds.fromPoints(bandungRayaBorder);
 
   bool _showBoundary = true;
   String? _radarUrl;
@@ -134,10 +122,10 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                   children: [
                     FlutterMap(
                       options: const MapOptions(
-                        initialCenter: LatLng(-6.90, 107.61),
-                        initialZoom: 9.2,
-                        minZoom: 8,
-                        maxZoom: 12,
+                        initialCenter: LatLng(-6.915, 107.64),
+                        initialZoom: 11,
+                        minZoom: 11, // cannot zoom out past the city view
+                        maxZoom: 14,
                       ),
                       children: [
                     TileLayer(
@@ -154,13 +142,12 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                         child: tileWidget,
                       ),
                     ),
+                    // The blue area is Kota Bandung.
                     PolygonLayer(
                       polygons: [
                         Polygon(
-                          points: _focusPolygon,
-                          color: const Color(0xCC123E78),
-                          borderColor: const Color(0xFF65B8FF),
-                          borderStrokeWidth: 2,
+                          points: kotaBandungBorder,
+                          color: const Color(0x99123E78),
                         ),
                       ],
                     ),
@@ -178,15 +165,19 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                       PolygonLayer(
                         polygons: [
                           Polygon(
-                            points: _focusPolygon,
-                            color: Colors.transparent,
+                            points: bandungRayaBorder,
                             borderColor: scheme.primary,
                             borderStrokeWidth: 2,
+                          ),
+                          Polygon(
+                            points: kotaBandungBorder,
+                            borderColor: const Color(0xFF65B8FF),
+                            borderStrokeWidth: 1.5,
                           ),
                         ],
                       ),
                     const SimpleAttributionWidget(
-                      source: Text('OpenStreetMap, RainViewer'),
+                      source: Text('OpenStreetMap, RainViewer, GADM'),
                     ),
                       ],
                     ),
