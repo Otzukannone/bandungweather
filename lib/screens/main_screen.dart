@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../controller.dart';
 import 'home_screen.dart';
 import 'monitoring_screen.dart';
@@ -51,7 +52,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 ? const CircularProgressIndicator()
                 : TextButton(
                     onPressed: c.load,
-                    child: Text('${c.error} Coba lagi'),
+                    child: Text(
+                      '${context.tr(c.error!)} ${context.tr('Coba lagi')}',
+                    ),
                   ),
           ),
         );
@@ -84,20 +87,20 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
             FocusScope.of(context).unfocus();
             setState(() => index = value);
           },
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'Beranda',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home_rounded),
+              label: context.tr('Beranda'),
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_rounded),
-              label: 'Monitoring',
+              icon: const Icon(Icons.bar_chart_rounded),
+              label: context.tr('Monitoring'),
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings),
-              label: 'Atur Notifikasi',
+              icon: const Icon(Icons.settings_outlined),
+              activeIcon: const Icon(Icons.settings),
+              label: context.tr('Atur Notifikasi'),
             ),
           ],
         ),

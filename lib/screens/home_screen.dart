@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../app_colors.dart';
 import '../controller.dart';
 import '../data/locations.dart';
@@ -50,7 +51,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final w = c.current[c.selected.name];
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final places = c.active.map((r) => r.location).toSet().join(', ');
     return RefreshIndicator(
       onRefresh: c.refresh,
@@ -60,10 +60,10 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Halo, Warga Bandung! 👋',
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 22,
                     letterSpacing: -.6,
@@ -72,33 +72,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               IconButton(
-                tooltip: dark ? 'Mode terang' : 'Mode gelap',
-                onPressed: () async {
-                  try {
-                    await c.changeTheme(!dark);
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Tema gagal disimpan')),
-                      );
-                    }
-                  }
-                },
-                icon: Icon(
-                  dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-                ),
+                tooltip: context.tr('Setelan'),
+                onPressed: _settings,
+                icon: const Icon(Icons.settings_outlined),
               ),
             ],
           ),
-          const Text(
+          Text(
             'Pantau cuaca terkini di wilayah Kota Bandung.',
-            style: TextStyle(fontSize: 15),
+            style: const TextStyle(fontSize: 15),
           ),
           const SizedBox(height: 16),
           if (status != null)
             Card(
               child: ListTile(
-                title: Text(status!, style: const TextStyle(fontSize: 13)),
+                title: Text(context.tr(status!), style: const TextStyle(fontSize: 13)),
                 leading: const Icon(Icons.location_off_outlined),
                 trailing: IconButton(
                   onPressed: () => setState(() => status = null),
@@ -176,7 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Gunakan GPS',
+                        tooltip: context.tr('Gunakan GPS'),
                         onPressed: locating ? null : _detect,
                         icon: Icon(
                           locating
@@ -190,8 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     w == null
-                        ? (c.busy ? 'Mengambil cuaca…' : 'Belum ada data cuaca')
-                        : "${c.error != null || !w.freshAt(nowWib()) ? 'Tersimpan' : 'Diperbarui'} · ${formatDate(w.time)}, ${clock(w.time)} WIB",
+                        ? context.tr(c.busy ? 'Mengambil cuaca…' : 'Belum ada data cuaca')
+                        : "${c.error != null || !w.freshAt(nowWib()) ? context.tr('Tersimpan') : context.tr('Diperbarui')} · ${formatDate(w.time, english: context.isEnglish)}, ${clock(w.time)} WIB",
                     style: const TextStyle(fontSize: 12),
                   ),
                   const SizedBox(height: 12),
@@ -213,7 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              w?.condition ?? 'Cuaca belum tersedia',
+                              context.tr(w?.condition ?? 'Cuaca belum tersedia'),
                               style: const TextStyle(fontSize: 16),
                             ),
                           ],
@@ -237,10 +225,10 @@ class _HomeScreenState extends State<HomeScreen> {
           if (c.error != null)
             Row(
               children: [
-                Expanded(child: Text(c.error!)),
+                Expanded(child: Text(context.tr(c.error!))),
                 TextButton(
                   onPressed: c.refresh,
-                  child: const Text('Coba lagi'),
+                  child: Text(context.tr('Coba lagi')),
                 ),
               ],
             ),
@@ -249,13 +237,13 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _info(
                 Icons.water_drop_rounded,
-                'Kelembapan',
+                context.tr('Kelembapan'),
                 w == null ? null : '${w.humidity.round()}%',
               ),
               const SizedBox(width: 10),
               _info(
                 Icons.air_rounded,
-                'Kecepatan Angin',
+                context.tr('Kecepatan Angin'),
                 w == null ? null : '${numeric(w.wind)} km/jam',
               ),
             ],
@@ -264,13 +252,13 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               _info(
                 Icons.grain,
-                'Curah Hujan',
+                context.tr('Curah Hujan'),
                 w == null ? null : '${numeric(w.rain)} mm',
               ),
               const SizedBox(width: 10),
               _info(
                 Icons.thermostat,
-                'Suhu Min–Maks',
+                context.tr('Suhu Min–Maks'),
                 w == null ? null : '${w.low.round()} – ${w.high.round()}°C',
                 color: Colors.red,
               ),
@@ -284,16 +272,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Theme.of(context).colorScheme.primary,
                 size: 32,
               ),
-              title: const Text(
-                'Notifikasi Aktif',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              title: Text(
+                context.tr('Notifikasi Aktif'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
                 places.isNotEmpty
                     ? places
-                    : c.rules.isEmpty
-                    ? 'Belum ada aturan'
-                    : 'Lihat semua aturan',
+                    : context.tr(
+                        c.rules.isEmpty
+                            ? 'Belum ada aturan'
+                            : 'Lihat semua aturan',
+                      ),
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
@@ -303,14 +293,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          if (c.warning != null) Text(c.warning!),
+          if (c.warning != null) Text(context.tr(c.warning!)),
           const SizedBox(height: 8),
           const BandungRadarMap(),
           const SizedBox(height: 2),
           TextButton.icon(
             onPressed: () => detail(context, c, c.selected),
             icon: const Icon(Icons.compare_arrows_rounded),
-            label: const Text('Bandingkan sumber'),
+            label: Text(context.tr('Bandingkan sumber')),
           ),
           Text(
             'Open-Meteo · ${c.selected.village}, ${c.selected.name}',
@@ -318,6 +308,59 @@ class _HomeScreenState extends State<HomeScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
+      ),
+    );
+  }
+
+  void _settings() {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => ListenableBuilder(
+        listenable: c,
+        builder: (context, _) {
+          // Saves a setting and reports a failure.
+          Future<void> apply(Future<void> Function() change) async {
+            final failed = context.tr('Setelan gagal disimpan');
+            final messenger = ScaffoldMessenger.of(this.context);
+            try {
+              await change();
+            } catch (_) {
+              messenger.showSnackBar(SnackBar(content: Text(failed)));
+            }
+          }
+
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.language),
+                  title: Text(context.tr('Bahasa')),
+                  trailing: DropdownButton<String>(
+                    value: c.language,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'id',
+                        child: Text('Indonesia'),
+                      ),
+                      DropdownMenuItem(value: 'en', child: Text('English')),
+                    ],
+                    onChanged: (code) {
+                      if (code != null) apply(() => c.changeLanguage(code));
+                    },
+                  ),
+                ),
+                SwitchListTile(
+                  secondary: const Icon(Icons.dark_mode_outlined),
+                  title: Text(context.tr('Mode gelap')),
+                  value: Theme.of(context).brightness == Brightness.dark,
+                  onChanged: (dark) => apply(() => c.changeTheme(dark)),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

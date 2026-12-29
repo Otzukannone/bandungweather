@@ -81,7 +81,11 @@ class NotificationRule {
 }
 
 /// Turns a date into text, for example: 20 Okt 2026
-String formatDate(DateTime date) {
+String formatDate(DateTime date, {bool english = false}) {
+  const englishMonths = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
   const months = [
     'Jan',
     'Feb',
@@ -96,5 +100,5 @@ String formatDate(DateTime date) {
     'Nov',
     'Des',
   ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
+  return '${date.day} ${(english ? englishMonths : months)[date.month - 1]} ${date.year}';
 }

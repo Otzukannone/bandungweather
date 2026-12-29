@@ -19,6 +19,7 @@ class Controller extends ChangeNotifier {
   final bool device;
   late final api = WeatherService(client);
   ThemeMode mode = ThemeMode.system;
+  String language = 'id';
   bool initialized = false, busy = false, _repeat = false;
   String? error, warning;
   List<NotificationRule> rules = [];
@@ -34,6 +35,7 @@ class Controller extends ChangeNotifier {
       _storage ??= await Storage.open();
       final theme = await storage.read('theme');
       if (theme != null) mode = ThemeMode.values.byName(theme);
+      language = await storage.read('language') ?? 'id';
       rules = await storage.rules();
       watched = await storage.watched();
       await _readHistory();
@@ -114,6 +116,12 @@ class Controller extends ChangeNotifier {
     final next = dark ? ThemeMode.dark : ThemeMode.light;
     await storage.write('theme', next.name);
     mode = next;
+    notifyListeners();
+  }
+
+  Future<void> changeLanguage(String code) async {
+    await storage.write('language', code);
+    language = code;
     notifyListeners();
   }
 

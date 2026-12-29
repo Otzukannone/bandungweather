@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../app_colors.dart';
 import '../data/locations.dart';
 import '../controller.dart';
@@ -32,7 +33,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialog) => SimpleDialog(
-        title: const Text('Tambah Lokasi'),
+        title: Text(context.tr('Tambah Lokasi')),
         children: [
           for (final place in available)
             SimpleDialogOption(
@@ -52,7 +53,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(const SnackBar(content: Text('Lokasi gagal disimpan')));
+        ).showSnackBar(SnackBar(content: Text(context.tr('Lokasi gagal disimpan'))));
       }
     }
   }
@@ -67,9 +68,9 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 0),
       child: Column(
         children: [
-          const Text(
-            'Monitoring',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
+          Text(
+            context.tr('Monitoring'),
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 22),
           ),
           const SizedBox(height: 16),
           Row(children: [_tab(false), const SizedBox(width: 8), _tab(true)]),
@@ -78,7 +79,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
             controller: search,
             onChanged: (v) => setState(() => query = v.toLowerCase().trim()),
             decoration: InputDecoration(
-              hintText: 'Cari kecamatan',
+              hintText: context.tr('Cari kecamatan'),
               isDense: true,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: query.isEmpty
@@ -97,7 +98,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
           if (c.error != null && !history)
             TextButton(
               onPressed: c.refresh,
-              child: const Text('Data belum diperbarui • Coba lagi'),
+              child: Text(context.tr('Data belum diperbarui • Coba lagi')),
             ),
           Expanded(
             child: RefreshIndicator(
@@ -114,10 +115,10 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                       padding: const EdgeInsets.all(24),
                       child: Text(
                         query.isNotEmpty
-                            ? 'Kecamatan tidak ditemukan'
+                            ? context.tr('Kecamatan tidak ditemukan')
                             : history
-                            ? 'Belum ada riwayat cuaca.'
-                            : 'Belum ada lokasi pantauan.',
+                            ? context.tr('Belum ada riwayat cuaca.')
+                            : context.tr('Belum ada lokasi pantauan.'),
                         textAlign: TextAlign.center,
                       ),
                     );
@@ -141,11 +142,11 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                       ),
                       subtitle: Text(
                         w == null
-                            ? (c.busy ? 'Memuat…' : 'Data belum tersedia')
-                            : "${numeric(w.temp)}°C · ${w.condition}${history
+                            ? (c.busy ? context.tr('Memuat…') : context.tr('Data belum tersedia'))
+                            : "${numeric(w.temp)}°C · ${context.tr(w.condition)}${history
                                   ? '\n${stamp(w.time)}'
                                   : c.error != null || !w.freshAt(nowWib())
-                                  ? ' • tersimpan'
+                                  ? ' • ${context.tr('tersimpan')}'
                                   : ''}",
                       ),
                       trailing: history
@@ -172,8 +173,8 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                   icon: const Icon(Icons.add),
                   label: Text(
                     c.watched.length < allLocations.length
-                        ? 'Tambah Lokasi'
-                        : 'Semua lokasi dipantau',
+                        ? context.tr('Tambah Lokasi')
+                        : context.tr('Semua lokasi dipantau'),
                   ),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.all(14),
@@ -183,11 +184,11 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
               ),
             )
           else
-            const Padding(
-              padding: EdgeInsets.all(10),
+            Padding(
+              padding: const EdgeInsets.all(10),
               child: Text(
-                'Riwayat pengambilan data Open-Meteo',
-                style: TextStyle(fontSize: 12),
+                context.tr('Riwayat pengambilan data Open-Meteo'),
+                style: const TextStyle(fontSize: 12),
               ),
             ),
         ],
@@ -206,7 +207,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
             : Theme.of(context).colorScheme.onSurface,
       ),
       onPressed: () => setState(() => history = value),
-      child: Text(value ? 'Riwayat' : 'Monitoring'),
+      child: Text(context.tr(value ? 'Riwayat' : 'Monitoring')),
     ),
   );
 }

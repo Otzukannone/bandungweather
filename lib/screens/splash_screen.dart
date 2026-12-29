@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../app_colors.dart';
 import '../controller.dart';
 import 'main_screen.dart';
@@ -75,10 +76,10 @@ class _SplashScreenState extends State<SplashScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Monitoring Cuaca\nKota Bandung',
+                      Text(
+                        context.tr('Monitoring Cuaca\nKota Bandung'),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white, fontSize: 18),
+                        style: const TextStyle(color: Colors.white, fontSize: 18),
                       ),
                     ],
                   ),

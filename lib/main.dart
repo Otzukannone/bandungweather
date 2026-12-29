@@ -87,10 +87,10 @@ class BandungWeatherApp extends StatelessWidget {
       theme: _theme(Brightness.light),
       darkTheme: _theme(Brightness.dark),
       themeMode: controller.mode,
-      locale: const Locale('id'),
+      locale: Locale(controller.language),
       supportedLocales: const [
         Locale('id'),
-        Locale('en', 'US'),
+        Locale('en'),
       ],
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,

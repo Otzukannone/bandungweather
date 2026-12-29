@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../models/notification_rule.dart';
 import '../models/weather.dart';
 import '../controller.dart';
@@ -25,16 +26,23 @@ class NotificationListScreen extends StatelessWidget {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('Hapus Notifikasi'),
-        content: Text('Yakin ingin menghapus "${rule.name}"?'),
+        title: Text(context.tr('Hapus Notifikasi')),
+        content: Text(
+          context.isEnglish
+              ? 'Delete "${rule.name}"?'
+              : 'Yakin ingin menghapus "${rule.name}"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Batal'),
+            child: Text(context.tr('Batal')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+            child: Text(
+              context.tr('Hapus'),
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -49,17 +57,20 @@ class NotificationListScreen extends StatelessWidget {
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(message)));
+          .showSnackBar(SnackBar(content: Text(context.tr(message))));
     }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Daftar Notifikasi', style: TextStyle(fontSize: 20)),
+      title: Text(
+        context.tr('Daftar Notifikasi'),
+        style: const TextStyle(fontSize: 20),
+      ),
       actions: [
         IconButton(
-          tooltip: 'Uji notifikasi',
+          tooltip: context.tr('Uji notifikasi'),
           icon: const Icon(Icons.notifications_active_outlined),
           onPressed: () async {
             String message;
@@ -75,7 +86,7 @@ class NotificationListScreen extends StatelessWidget {
             }
             if (context.mounted) {
               ScaffoldMessenger.of(context)
-                  .showSnackBar(SnackBar(content: Text(message)));
+                  .showSnackBar(SnackBar(content: Text(context.tr(message))));
             }
           },
         ),
@@ -86,7 +97,7 @@ class NotificationListScreen extends StatelessWidget {
       builder: (context, _) {
         final rules = controller.rules;
         return rules.isEmpty
-            ? const Center(child: Text('Belum ada notifikasi'))
+            ? Center(child: Text(context.tr('Belum ada notifikasi')))
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 96),
                 itemCount: rules.length,
@@ -100,18 +111,18 @@ class NotificationListScreen extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: Text(
-                        "${r.location} · ${r.status(nowWib())}\n${r.conditions.join(', ')}\n${formatDate(r.startDate)} · ${r.duration}",
+                        "${r.location} · ${context.tr(r.status(nowWib()))}\n${r.conditions.map(context.tr).join(', ')}\n${formatDate(r.startDate, english: context.isEnglish)} · ${context.tr(r.duration)}",
                       ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
-                            tooltip: 'Ubah',
+                            tooltip: context.tr('Ubah'),
                             onPressed: () => _open(context, r),
                             icon: const Icon(Icons.edit_outlined),
                           ),
                           IconButton(
-                            tooltip: 'Hapus',
+                            tooltip: context.tr('Hapus'),
                             onPressed: () => _delete(context, r),
                             icon: const Icon(
                               Icons.delete_outline,
@@ -128,7 +139,7 @@ class NotificationListScreen extends StatelessWidget {
     ),
     floatingActionButton: FloatingActionButton(
       onPressed: () => _open(context),
-      tooltip: 'Tambah Notifikasi',
+      tooltip: context.tr('Tambah Notifikasi'),
       child: const Icon(Icons.add),
     ),
   );

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../controller.dart';
 import '../data/locations.dart';
 import '../models/weather.dart';
@@ -24,27 +25,29 @@ Future<void> detail(BuildContext context, Controller c, District point) {
             style: Theme.of(context).textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
-          Text('Titik acuan di Kelurahan ${point.village}'),
+          Text('${context.tr('Titik acuan di Kelurahan')} ${point.village}'),
           const SizedBox(height: 16),
-          const Text(
-            'Perbandingan cuaca',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          Text(
+            context.tr('Perbandingan cuaca'),
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(w?.icon ?? Icons.cloud_off_outlined),
-            title: const Text('Open-Meteo • kondisi terkini'),
+            title: Text(context.tr('Open-Meteo • kondisi terkini')),
             subtitle: Text(
               w == null
-                  ? 'Belum ada data'
-                  : '${numeric(w.temp)}°C · ${w.condition}\n${stamp(w.time)}${c.error != null || !w.freshAt(nowWib()) ? ' • tersimpan' : ''}',
+                  ? context.tr('Belum ada data')
+                  : '${numeric(w.temp)}°C · ${context.tr(w.condition)}\n${stamp(w.time)}${c.error != null || !w.freshAt(nowWib()) ? ' • ${context.tr('tersimpan')}' : ''}',
             ),
           ),
           _source('BMKG • prakiraan terdekat', bmkg, Icons.schedule),
           _source('WeatherAPI • kondisi terkini', other, Icons.public),
           const Divider(),
-          const Text(
-            'Jam dan model cuaca tiap sumber dapat berbeda. Peringatan menggunakan data Open-Meteo.',
+          Text(
+            context.tr(
+              'Jam dan model cuaca tiap sumber dapat berbeda. Peringatan menggunakan data Open-Meteo.',
+            ),
           ),
           const SizedBox(height: 12),
           if (c.watched.contains(point.name))
@@ -56,13 +59,15 @@ Future<void> detail(BuildContext context, Controller c, District point) {
                 } catch (_) {
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Lokasi gagal dihapus')),
+                      SnackBar(
+                        content: Text(context.tr('Lokasi gagal dihapus')),
+                      ),
                     );
                   }
                 }
               },
               icon: const Icon(Icons.remove_circle_outline),
-              label: const Text('Hapus dari Monitoring'),
+              label: Text(context.tr('Hapus dari Monitoring')),
             ),
         ],
       ),
@@ -73,11 +78,13 @@ Future<void> detail(BuildContext context, Controller c, District point) {
 Widget _source(String label, Future<String> future, IconData icon) => ListTile(
   contentPadding: EdgeInsets.zero,
   leading: Icon(icon),
-  title: Text(label),
+  title: Builder(builder: (context) => Text(context.tr(label))),
   subtitle: FutureBuilder<String>(
     future: future,
     builder: (context, s) => Text(
-      s.hasError ? 'Sumber tidak tersedia' : s.data ?? 'Mengambil data…',
+      s.hasError
+          ? context.tr('Sumber tidak tersedia')
+          : s.data ?? context.tr('Mengambil data…'),
     ),
   ),
 );

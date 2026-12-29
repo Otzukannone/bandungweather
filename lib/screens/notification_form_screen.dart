@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../l10n.dart';
 import '../app_colors.dart';
 import '../controller.dart';
 import '../models/weather.dart';
@@ -70,7 +71,7 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(context.tr(message))));
   }
 
   Future<void> _pickDate() async {
@@ -138,48 +139,50 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.onSaved != null) ...[
-              const Center(
+              Center(
                 child: Text(
-                  'Atur Notifikasi',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  context.tr('Atur Notifikasi'),
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 12),
             ],
-            const Text(
-              kIsWeb
-                  ? 'Pilih kondisi cuaca. Untuk mengaktifkan notifikasi Chrome, tekan ikon lonceng di Daftar Notifikasi. Biarkan tab terbuka.'
+            Text(
+              context.tr(
+                kIsWeb
+                    ? 'Pilih kondisi cuaca. Untuk mengaktifkan notifikasi Chrome, tekan ikon lonceng di Daftar Notifikasi. Biarkan tab terbuka.'
                   : 'Pilih lokasi dan kondisi cuaca yang ingin kamu pantau. '
                         'Peringatan dikirim jika salah satu kondisi terpenuhi saat pemeriksaan.',
+              ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _nameController,
               maxLength: 60,
-              decoration: _decoration('Nama Notifikasi', Icons.edit),
+              decoration: _decoration(context.tr('Nama Notifikasi'), Icons.edit),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Nama notifikasi wajib diisi';
+                  return context.tr('Nama notifikasi wajib diisi');
                 }
                 return null;
               },
             ),
             const SizedBox(height: 12),
             _dropdown(
-              label: 'Lokasi',
+              label: context.tr('Lokasi'),
               icon: Icons.location_on,
               value: _location,
               items: [for (final item in allLocations) item.name],
               onChanged: (value) => setState(() => _location = value),
             ),
             const SizedBox(height: 16),
-            const Text(
-              'Kondisi Notifikasi',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              context.tr('Kondisi Notifikasi'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             for (final entry in _conditionLabels.entries)
               CheckboxListTile(
-                title: Text(entry.value),
+                title: Text(context.tr(entry.value)),
                 value: _conditions.contains(entry.key),
                 activeColor: AppColors.primary,
                 controlAffinity: ListTileControlAffinity.leading,
@@ -199,17 +202,17 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
             InkWell(
               onTap: _pickDate,
               child: InputDecorator(
-                decoration: _decoration('Tanggal Mulai', Icons.calendar_today),
+                decoration: _decoration(context.tr('Tanggal Mulai'), Icons.calendar_today),
                 child: Text(
                   _startDate == null
-                      ? 'Pilih tanggal'
-                      : formatDate(_startDate!),
+                      ? context.tr('Pilih tanggal')
+                      : formatDate(_startDate!, english: context.isEnglish),
                 ),
               ),
             ),
             const SizedBox(height: 12),
             _dropdown(
-              label: 'Durasi Pemantauan',
+              label: context.tr('Durasi Pemantauan'),
               icon: Icons.timelapse,
               value: _duration,
               items: _durations,
@@ -219,7 +222,7 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
             ElevatedButton.icon(
               onPressed: _saving ? null : _save,
               icon: const Icon(Icons.notifications),
-              label: const Text('Simpan Pengaturan'),
+              label: Text(context.tr('Simpan Pengaturan')),
               style: ElevatedButton.styleFrom(
                 shape: const StadiumBorder(),
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -236,7 +239,9 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          widget.rule == null ? 'Tambah Notifikasi' : 'Ubah Notifikasi',
+          context.tr(
+            widget.rule == null ? 'Tambah Notifikasi' : 'Ubah Notifikasi',
+          ),
         ),
       ),
       body: SafeArea(child: form),
@@ -269,7 +274,7 @@ class _NotificationFormScreenState extends State<NotificationFormScreen> {
           isDense: true,
           items: [
             for (final item in items)
-              DropdownMenuItem(value: item, child: Text(item)),
+              DropdownMenuItem(value: item, child: Text(context.tr(item))),
           ],
           onChanged: (selected) {
             if (selected != null) onChanged(selected);

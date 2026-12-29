@@ -5,14 +5,14 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
+import '../l10n.dart';
+
 class BandungRadarMap extends StatefulWidget {
   const BandungRadarMap({super.key});
 
   @override
   State<BandungRadarMap> createState() => _BandungRadarMapState();
 }
-
-enum _RadarLayer { rain, clouds }
 
 class _BandungRadarMapState extends State<BandungRadarMap> {
   static final _bandungRaya = LatLngBounds(
@@ -30,10 +30,8 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
     const LatLng(-6.91, 107.43),
   ];
 
-  _RadarLayer _selectedLayer = _RadarLayer.rain;
   bool _showBoundary = true;
   String? _radarUrl;
-  String? _cloudUrl;
   String? _error;
   DateTime? _updatedAt;
 
@@ -55,24 +53,13 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final host = data['host'] as String;
       final radar = (data['radar'] as Map<String, dynamic>)['past'] as List;
-      final satellites =
-          (data['satellite'] as Map<String, dynamic>)['past'] as List?;
-
       final radarFrame = radar.last as Map<String, dynamic>;
       final radarPath = radarFrame['path'] as String;
-      final satelliteFrame =
-          satellites == null || satellites.isEmpty
-              ? null
-              : satellites.last as Map<String, dynamic>;
 
       if (!mounted) return;
       setState(() {
         _radarUrl =
             '$host$radarPath/256/{z}/{x}/{y}/2/1_1.png';
-        _cloudUrl =
-            satelliteFrame == null
-                ? null
-                : '$host${satelliteFrame['path']}/256/{z}/{x}/{y}/0/0_1.png';
         _updatedAt = DateTime.fromMillisecondsSinceEpoch(
           (radarFrame['time'] as int) * 1000,
           isUtc: true,
@@ -88,10 +75,6 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final overlayUrl = _selectedLayer == _RadarLayer.rain
-        ? _radarUrl
-        : _cloudUrl;
-
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -101,20 +84,20 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
             padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
             child: Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Peta Radar Bandung Raya',
-                        style: TextStyle(
+                        context.tr('Peta Radar Bandung Raya'),
+                        style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
                         ),
                       ),
                       Text(
-                        'Cuaca langsung · RainViewer',
-                        style: TextStyle(fontSize: 11),
+                        context.tr('Cuaca langsung · RainViewer'),
+                        style: const TextStyle(fontSize: 11),
                       ),
                     ],
                   ),
@@ -126,22 +109,11 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                ChoiceChip(
-                  label: const Text('Hujan'),
-                  selected: _selectedLayer == _RadarLayer.rain,
-                  onSelected: (_) =>
-                      setState(() => _selectedLayer = _RadarLayer.rain),
-                ),
-                const SizedBox(width: 8),
-                ChoiceChip(
-                  label: const Text('Awan'),
-                  selected: _selectedLayer == _RadarLayer.clouds,
-                  onSelected: (_) =>
-                      setState(() => _selectedLayer = _RadarLayer.clouds),
-                ),
                 const Spacer(),
                 IconButton(
-                  tooltip: _showBoundary ? 'Sembunyikan batas' : 'Tampilkan batas',
+                  tooltip: context.tr(
+                    _showBoundary ? 'Sembunyikan batas' : 'Tampilkan batas',
+                  ),
                   onPressed: () =>
                       setState(() => _showBoundary = !_showBoundary),
                   icon: Icon(
@@ -171,7 +143,7 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                     TileLayer(
                       urlTemplate:
                           'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                      userAgentPackageName: 'com.bandungweather.app',
+                      userAgentPackageName: 'fishkannone3.bandung_weather',
                       tileBuilder: (context, tileWidget, tile) => ColorFiltered(
                         colorFilter: const ColorFilter.matrix([
                           0.2126, 0.7152, 0.0722, 0, 0,
@@ -192,14 +164,14 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                         ),
                       ],
                     ),
-                    if (overlayUrl != null)
+                    if (_radarUrl != null)
                       Opacity(
                         opacity: 0.72,
                         child: TileLayer(
-                          urlTemplate: overlayUrl,
-                          userAgentPackageName: 'com.bandungweather.app',
+                          urlTemplate: _radarUrl,
+                          userAgentPackageName: 'fishkannone3.bandung_weather',
                           tileBounds: _bandungRaya,
-                          maxNativeZoom: 12,
+                          maxNativeZoom: 7, // RainViewer's free limit
                         ),
                       ),
                     if (_showBoundary)
@@ -213,6 +185,9 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                           ),
                         ],
                       ),
+                    const SimpleAttributionWidget(
+                      source: Text('OpenStreetMap, RainViewer'),
+                    ),
                       ],
                     ),
                     if (_error != null)
@@ -229,7 +204,7 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            _error!,
+                            context.tr(_error!),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
@@ -251,13 +226,13 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                 Expanded(
                   child: Text(
                     _updatedAt == null
-                        ? 'Memuat data radar…'
-                        : 'Terakhir: ${TimeOfDay.fromDateTime(_updatedAt!).format(context)} WIB',
+                        ? context.tr('Memuat data radar…')
+                        : '${context.tr('Terakhir')}: ${TimeOfDay.fromDateTime(_updatedAt!).format(context)} WIB',
                     style: const TextStyle(fontSize: 11),
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Muat ulang radar',
+                  tooltip: context.tr('Muat ulang radar'),
                   onPressed: _loadLiveLayers,
                   icon: const Icon(Icons.refresh_rounded, size: 18),
                   visualDensity: VisualDensity.compact,

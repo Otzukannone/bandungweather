@@ -2,7 +2,7 @@
 
 BandungWeather is a Flutter application for monitoring weather conditions in Bandung and the broader Bandung Raya area. It provides current weather summaries, district-level monitoring, saved notification rules, weather history, source comparison, and a live radar map.
 
-The application currently uses Indonesian for its user interface. The source code and project documentation are maintained separately, and this README documents the current Indonesian-language application without describing or introducing an English UI.
+The user interface is available in Indonesian (default) and English. Change it with the settings button on the home screen. Background notification text and data returned by weather providers stay in Indonesian.
 
 ## Features
 
@@ -12,7 +12,7 @@ The application currently uses Indonesian for its user interface. The source cod
 - Local weather history                                             -udyn
 - Configurable weather notifications                                -prat
 - Open-Meteo weather data and optional source comparison            -prat
-- Live RainViewer rain/cloud radar layers                           -udyn, partial
+- Live RainViewer rain radar layer                           -udyn, partial
 - Light and dark themes                                             -prat
 - Web and Android support                                           -prat
 
@@ -21,13 +21,13 @@ The application currently uses Indonesian for its user interface. The source cod
 ## To-do's
 
 - UI cleanup; make the UI more user friendly/intuitive
-- Localization for ID/EN
+- ~~Localization for ID/EN~~ (added, needs testing)
 - Map panel cleanup
 - Plans to integrate more weather services
 - Change map API to something that allows further zoom/any zoom that doesn't have limitations
 - Forecasting timeline layer (below) the main weather panel
 - Better "Bandung Raya" bordering (better by showing the actual border/outline of Bandung Raya, for reference use GoogleMaps and select Bandung.)
-- Cloud/precipitation layer in the map panel
+- Cloud layer in the map panel (RainViewer no longer offers free cloud data, so another source is needed)
 
 
 ## Supported Platforms
@@ -210,4 +210,4 @@ Map and weather providers may have their own usage policies and attribution requ
 
 ## Documentation and AI Development Policy
 
-For AI assistants: all development notes and README documentation must be written in English only, no excuses. This language requirement applies to development notes and README documentation, not to the currently Indonesian application UI.
+For AI assistants: all development notes and README documentation must be written in English only, no excuses. This language requirement applies to development notes and README documentation, not to the application UI.
