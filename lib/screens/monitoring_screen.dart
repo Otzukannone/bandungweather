@@ -33,7 +33,7 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
     final name = await showDialog<String>(
       context: context,
       builder: (dialog) => SimpleDialog(
-        title: Text(context.tr('Tambah Lokasi')),
+        title: Text(dialog.tr('Tambah Lokasi')),
         children: [
           for (final place in available)
             SimpleDialogOption(

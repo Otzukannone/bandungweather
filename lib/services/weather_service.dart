@@ -4,7 +4,9 @@ import 'package:http/http.dart' as http;
 
 import '../data/locations.dart';
 import '../models/weather.dart';
+import '../models/outlook.dart';
 
+const openWeatherKey = String.fromEnvironment('OPENWEATHER_KEY');
 const weatherKey = String.fromEnvironment('WEATHER_API_KEY');
 
 class WeatherService {
@@ -58,6 +60,50 @@ class WeatherService {
     return result;
   }
 
+  Future<List<Hour>> forecast(District point) async {
+    final data = await _get(
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': '${point.latitude}',
+        'longitude': '${point.longitude}',
+        'hourly': 'temperature_2m,precipitation_probability,weather_code',
+        'timezone': 'Asia/Jakarta',
+        'forecast_days': '2',
+      }),
+    );
+    return parseHours(data, nowWib());
+  }
+
+  Future<List<Cloud>> clouds() async {
+    final data = await _get(
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': cloudCenters
+            .map((p) => p.latitude.toStringAsFixed(3))
+            .join(','),
+        'longitude': cloudCenters
+            .map((p) => p.longitude.toStringAsFixed(3))
+            .join(','),
+        'current': 'cloud_cover',
+        'timezone': 'Asia/Jakarta',
+        'forecast_days': '1',
+      }),
+    );
+    return parseClouds(data as List);
+  }
+
+  Future<String> ecmwf(District point) async {
+    final data = await _get(
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'models': 'ecmwf_ifs025',
+        'latitude': '${point.latitude}',
+        'longitude': '${point.longitude}',
+        'current': 'temperature_2m,wind_speed_10m',
+        'timezone': 'Asia/Jakarta',
+      }),
+    );
+    final row = data['current'];
+    return "${numeric(row['temperature_2m'])}°C · ${numeric(row['wind_speed_10m'])} km/h\n${stamp(DateTime.parse("${row['time']}Z"))}";
+  }
+
   Future<String> bmkg(District point) async {
     final json = await _get(
       Uri.https('api.bmkg.go.id', '/publik/prakiraan-cuaca', {
@@ -81,6 +127,27 @@ class WeatherService {
       throw const FormatException();
     }
     return "${numeric(slot['t'])}°C · ${slot['weather_desc']}\n${stamp(time(slot))}";
+  }
+
+  Future<String> openWeather(
+    District point, {
+    String key = openWeatherKey,
+  }) async {
+    if (key.isEmpty) return 'Belum diaktifkan • API key diperlukan';
+    final data = await _get(
+      Uri.https('api.openweathermap.org', '/data/2.5/weather', {
+        'lat': '${point.latitude}',
+        'lon': '${point.longitude}',
+        'units': 'metric',
+        'lang': 'id',
+        'appid': key,
+      }),
+    );
+    final time = DateTime.fromMillisecondsSinceEpoch(
+      data['dt'] * 1000,
+      isUtc: true,
+    ).add(const Duration(hours: 7));
+    return "${numeric(data['main']['temp'])}°C · ${data['weather'][0]['description']}\n${stamp(time)}";
   }
 
   Future<String> weatherApi(District point, {String key = weatherKey}) async {

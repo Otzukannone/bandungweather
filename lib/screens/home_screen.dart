@@ -9,6 +9,7 @@ import '../models/weather.dart';
 import '../models/notification_rule.dart';
 import '../services/location_service.dart';
 import 'bandung_radar_map.dart';
+import 'hourly_panel.dart';
 import 'notification_list_screen.dart';
 import 'weather_detail.dart';
 
@@ -62,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'Halo, Warga Bandung! 👋',
+                  context.tr('Halo, Warga Bandung! 👋'),
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 22,
@@ -79,14 +80,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           Text(
-            'Pantau cuaca terkini di wilayah Kota Bandung.',
+            context.tr('Pantau cuaca terkini di wilayah Kota Bandung.'),
             style: const TextStyle(fontSize: 15),
           ),
           const SizedBox(height: 16),
           if (status != null)
             Card(
               child: ListTile(
-                title: Text(context.tr(status!), style: const TextStyle(fontSize: 13)),
+                title: Text(
+                  context.tr(status!),
+                  style: const TextStyle(fontSize: 13),
+                ),
                 leading: const Icon(Icons.location_off_outlined),
                 trailing: IconButton(
                   onPressed: () => setState(() => status = null),
@@ -178,7 +182,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   Text(
                     w == null
-                        ? context.tr(c.busy ? 'Mengambil cuaca…' : 'Belum ada data cuaca')
+                        ? context.tr(
+                            c.busy
+                                ? 'Mengambil cuaca…'
+                                : 'Belum ada data cuaca',
+                          )
                         : "${c.error != null || !w.freshAt(nowWib()) ? context.tr('Tersimpan') : context.tr('Diperbarui')} · ${formatDate(w.time, english: context.isEnglish)}, ${clock(w.time)} WIB",
                     style: const TextStyle(fontSize: 12),
                   ),
@@ -201,7 +209,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Text(
-                              context.tr(w?.condition ?? 'Cuaca belum tersedia'),
+                              context.tr(
+                                w?.condition ?? 'Cuaca belum tersedia',
+                              ),
                               style: const TextStyle(fontSize: 16),
                             ),
                           ],
@@ -222,6 +232,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           if (c.busy) const LinearProgressIndicator(minHeight: 2),
+          if (c.device)
+            HourlyPanel(
+              key: ValueKey((c.selected.name, nowWib().hour)),
+              point: c.selected,
+              api: c.api,
+            ),
           if (c.error != null)
             Row(
               children: [
@@ -244,7 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
               _info(
                 Icons.air_rounded,
                 context.tr('Kecepatan Angin'),
-                w == null ? null : '${numeric(w.wind)} km/jam',
+                w == null
+                    ? null
+                    : '${numeric(w.wind)} ${context.isEnglish ? 'km/h' : 'km/jam'}',
               ),
             ],
           ),
@@ -295,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (c.warning != null) Text(context.tr(c.warning!)),
           const SizedBox(height: 8),
-          const BandungRadarMap(),
+          if (c.device) BandungRadarMap(point: c.selected, api: c.api),
           const SizedBox(height: 2),
           TextButton.icon(
             onPressed: () => detail(context, c, c.selected),
@@ -340,10 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   trailing: DropdownButton<String>(
                     value: c.language,
                     items: const [
-                      DropdownMenuItem(
-                        value: 'id',
-                        child: Text('Indonesia'),
-                      ),
+                      DropdownMenuItem(value: 'id', child: Text('Indonesia')),
                       DropdownMenuItem(value: 'en', child: Text('English')),
                     ],
                     onChanged: (code) {

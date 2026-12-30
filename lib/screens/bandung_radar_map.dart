@@ -2,233 +2,374 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
-import '../l10n.dart';
 import '../data/bandung_border.dart';
+import '../data/locations.dart';
+import '../l10n.dart';
+import '../models/outlook.dart';
+import '../services/weather_service.dart';
 
 class BandungRadarMap extends StatefulWidget {
-  const BandungRadarMap({super.key});
-
+  final District point;
+  final WeatherService api;
+  const BandungRadarMap({super.key, required this.point, required this.api});
   @override
   State<BandungRadarMap> createState() => _BandungRadarMapState();
 }
 
 class _BandungRadarMapState extends State<BandungRadarMap> {
-  static final _bandungRaya = LatLngBounds.fromPoints(bandungRayaBorder);
-
-  bool _showBoundary = true;
-  String? _radarUrl;
-  String? _error;
-  DateTime? _updatedAt;
-
+  static final region = LatLngBounds.fromPoints(bandungRayaBorder);
+  static final fit = CameraFit.bounds(
+    bounds: region,
+    padding: const EdgeInsets.fromLTRB(20, 16, 55, 24),
+  );
+  final map = MapController();
+  static const cartoKey = String.fromEnvironment('CARTO_BASEMAP_KEY');
+  bool carto = false;
+  bool border = true,
+      rain = true,
+      cloud = false,
+      loading = false,
+      loadingCloud = false;
+  String? url;
+  DateTime? updated;
+  List<Cloud> samples = [];
+  LatLng get focus => LatLng(widget.point.latitude, widget.point.longitude);
   @override
   void initState() {
     super.initState();
-    _loadLiveLayers();
-  }
-
-  Future<void> _loadLiveLayers() async {
-    try {
-      final response = await http.get(
-        Uri.parse('https://api.rainviewer.com/public/weather-maps.json'),
-      );
-      if (response.statusCode != 200) {
-        throw Exception('Radar tidak dapat dimuat');
-      }
-
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final host = data['host'] as String;
-      final radar = (data['radar'] as Map<String, dynamic>)['past'] as List;
-      final radarFrame = radar.last as Map<String, dynamic>;
-      final radarPath = radarFrame['path'] as String;
-
-      if (!mounted) return;
-      setState(() {
-        _radarUrl =
-            '$host$radarPath/256/{z}/{x}/{y}/2/1_1.png';
-        _updatedAt = DateTime.fromMillisecondsSinceEpoch(
-          (radarFrame['time'] as int) * 1000,
-          isUtc: true,
-        ).add(const Duration(hours: 7));
-        _error = null;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _error = 'Peta radar sedang tidak tersedia.');
-    }
+    loadRadar();
   }
 
   @override
+  void didUpdateWidget(BandungRadarMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.point != widget.point) map.move(focus, 13);
+  }
+
+  @override
+  void dispose() {
+    map.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadRadar() async {
+    if (loading) return;
+    setState(() {
+      loading = true;
+      url = null;
+      updated = null;
+    });
+    try {
+      final r = await widget.api.client
+          .get(Uri.https('api.rainviewer.com', '/public/weather-maps.json'))
+          .timeout(const Duration(seconds: 12));
+      if (r.statusCode != 200) return;
+      final data = jsonDecode(r.body);
+      final frame = data['radar']['past'].last;
+      final time = DateTime.fromMillisecondsSinceEpoch(
+        frame['time'] * 1000,
+        isUtc: true,
+      ).add(const Duration(hours: 7));
+      final host = Uri.parse(data['host']);
+      if (host.scheme != 'https' || !host.host.endsWith('.rainviewer.com')) {
+        return;
+      }
+      url = "$host${frame['path']}/256/{z}/{x}/{y}/2/1_1.png";
+      updated = time;
+    } catch (_) {
+      url = null;
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> loadClouds() async {
+    if (loadingCloud) return;
+    setState(() {
+      loadingCloud = true;
+      samples = [];
+    });
+    try {
+      samples = await widget.api.clouds();
+    } catch (_) {
+      samples = [];
+    } finally {
+      if (mounted) setState(() => loadingCloud = false);
+    }
+  }
+
+  void zoom(double delta) => map.move(
+    map.camera.center,
+    (map.camera.zoom + delta).clamp(5.0, 20.0).toDouble(),
+  );
+
+  @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    Widget chip(
+      String title,
+      IconData icon,
+      bool value,
+      ValueChanged<bool> change,
+    ) => FilterChip(
+      selected: value,
+      showCheckmark: false,
+      avatar: Icon(icon, size: 16),
+      label: Text(context.tr(title)),
+      onSelected: change,
+      visualDensity: VisualDensity.compact,
+      labelPadding: const EdgeInsets.symmetric(horizontal: 3),
+    );
+    Widget tool(String name, IconData icon, VoidCallback action) => IconButton(
+      tooltip: context.tr(name),
+      icon: Icon(icon, size: 20),
+      onPressed: action,
+    );
     return Card(
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+            padding: const EdgeInsets.fromLTRB(14, 5, 6, 0),
             child: Row(
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.tr('Peta Radar Bandung Raya'),
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 16,
-                        ),
-                      ),
-                      Text(
-                        context.tr('Cuaca langsung · RainViewer'),
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                    ],
+                  child: Text(
+                    context.tr('Peta cuaca Bandung Raya'),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
                 ),
+                if (cartoKey.isNotEmpty)
+                  tool(
+                    'Ganti peta dasar',
+                    Icons.map_outlined,
+                    () => setState(() => carto = !carto),
+                  ),
+                tool('Muat ulang peta', Icons.refresh, () {
+                  if (rain) loadRadar();
+                  if (cloud) loadClouds();
+                }),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(10, 0, 8, 8),
+            child: Wrap(
+              spacing: 5,
               children: [
-                const Spacer(),
-                IconButton(
-                  tooltip: context.tr(
-                    _showBoundary ? 'Sembunyikan batas' : 'Tampilkan batas',
-                  ),
-                  onPressed: () =>
-                      setState(() => _showBoundary = !_showBoundary),
-                  icon: Icon(
-                    _showBoundary
-                        ? Icons.layers_rounded
-                        : Icons.layers_outlined,
-                  ),
+                chip('Hujan', Icons.grain, rain, (v) {
+                  setState(() => rain = v);
+                  if (v) loadRadar();
+                }),
+                chip('Awan', Icons.cloud_outlined, cloud, (v) {
+                  setState(() => cloud = v);
+                  if (v) loadClouds();
+                }),
+                chip(
+                  'Batas',
+                  Icons.layers_outlined,
+                  border,
+                  (v) => setState(() => border = v),
                 ),
               ],
             ),
           ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final mapHeight = constraints.maxWidth * 3 / 4;
-              return SizedBox(
-                height: mapHeight,
-                child: Stack(
+          SizedBox(
+            height: 320,
+            child: Stack(
+              children: [
+                FlutterMap(
+                  mapController: map,
+                  options: MapOptions(
+                    initialCenter: focus,
+                    initialZoom: 9,
+                    initialCameraFit: fit,
+                    minZoom: 5,
+                    maxZoom: 20,
+                    interactionOptions: const InteractionOptions(
+                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                    ),
+                  ),
                   children: [
-                    FlutterMap(
-                      options: const MapOptions(
-                        initialCenter: LatLng(-6.915, 107.64),
-                        initialZoom: 11,
-                        minZoom: 11, // cannot zoom out past the city view
-                        maxZoom: 14,
-                      ),
-                      children: [
                     TileLayer(
-                      urlTemplate:
-                          'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                      key: ValueKey(carto),
+                      urlTemplate: carto
+                          ? 'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?api_key=${Uri.encodeQueryComponent(cartoKey)}'
+                          : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'fishkannone3.bandung_weather',
-                      tileBuilder: (context, tileWidget, tile) => ColorFiltered(
-                        colorFilter: const ColorFilter.matrix([
-                          0.2126, 0.7152, 0.0722, 0, 0,
-                          0.2126, 0.7152, 0.0722, 0, 0,
-                          0.2126, 0.7152, 0.0722, 0, 0,
-                          0, 0, 0, 1, 0,
-                        ]),
-                        child: tileWidget,
+                      maxNativeZoom: 19,
+                    ),
+                    if (cloud && samples.isNotEmpty)
+                      PolygonLayer(
+                        polygons: [
+                          for (final s in samples)
+                            Polygon(
+                              points: [
+                                for (final d in const [
+                                  (-1, -1),
+                                  (-1, 1),
+                                  (1, 1),
+                                  (1, -1),
+                                ])
+                                  LatLng(
+                                    s.center.latitude + d.$1 * 0.08,
+                                    s.center.longitude + d.$2 * 0.08,
+                                  ),
+                              ],
+                              color: const Color(0xff4338ca)
+                                  .withValues(alpha: s.percent * 0.006),
+                            ),
+                        ],
                       ),
-                    ),
-                    // The blue area is Kota Bandung.
-                    PolygonLayer(
-                      polygons: [
-                        Polygon(
-                          points: kotaBandungBorder,
-                          color: const Color(0x99123E78),
-                        ),
-                      ],
-                    ),
-                    if (_radarUrl != null)
+                    if (rain && url != null)
                       Opacity(
                         opacity: 0.72,
                         child: TileLayer(
-                          urlTemplate: _radarUrl,
+                          urlTemplate: url,
+                          tileBounds: region,
+                          maxNativeZoom: 7,
                           userAgentPackageName: 'fishkannone3.bandung_weather',
-                          tileBounds: _bandungRaya,
-                          maxNativeZoom: 7, // RainViewer's free limit
                         ),
                       ),
-                    if (_showBoundary)
+                    if (border)
                       PolygonLayer(
                         polygons: [
                           Polygon(
                             points: bandungRayaBorder,
-                            borderColor: scheme.primary,
-                            borderStrokeWidth: 2,
+                            borderColor: const Color(0xff13459c),
+                            borderStrokeWidth: 2.5,
+                            color: Colors.transparent,
                           ),
                           Polygon(
                             points: kotaBandungBorder,
-                            borderColor: const Color(0xFF65B8FF),
-                            borderStrokeWidth: 1.5,
+                            borderColor: const Color(0xffbf4800),
+                            borderStrokeWidth: 2,
+                            color: Colors.transparent,
                           ),
                         ],
                       ),
-                    const SimpleAttributionWidget(
-                      source: Text('OpenStreetMap, RainViewer, GADM'),
-                    ),
-                      ],
-                    ),
-                    if (_error != null)
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(
-                          margin: const EdgeInsets.all(10),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.72),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            context.tr(_error!),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
+                    MarkerLayer(
+                      markers: [
+                        Marker(
+                          point: focus,
+                          width: 40,
+                          height: 42,
+                          alignment: Alignment.topCenter,
+                          child: Tooltip(
+                            message: widget.point.name,
+                            child: const Icon(
+                              Icons.location_on,
+                              color: Color(0xffb91c1c),
+                              size: 36,
+                              shadows: [
+                                Shadow(color: Colors.white, blurRadius: 5),
+                              ],
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                    SimpleAttributionWidget(
+                      source: Text(
+                        carto
+                            ? 'OpenStreetMap · © CARTO'
+                            : 'OpenStreetMap contributors',
+                        style: const TextStyle(fontSize: 10),
                       ),
+                    ),
                   ],
                 ),
-              );
-            },
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-            child: Row(
-              children: [
-                const Icon(Icons.brightness_1, size: 8, color: Colors.green),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    _updatedAt == null
-                        ? context.tr('Memuat data radar…')
-                        : '${context.tr('Terakhir')}: ${TimeOfDay.fromDateTime(_updatedAt!).format(context)} WIB',
-                    style: const TextStyle(fontSize: 11),
+                Positioned(
+                  top: 10,
+                  right: 8,
+                  child: Material(
+                    elevation: 2,
+                    borderRadius: BorderRadius.circular(14),
+                    child: Column(
+                      children: [
+                        tool('Perbesar', Icons.add, () => zoom(1)),
+                        tool('Perkecil', Icons.remove, () => zoom(-1)),
+                        tool(
+                          'Lokasi pilihan',
+                          Icons.my_location,
+                          () => map.move(focus, 14),
+                        ),
+                        tool(
+                          'Seluruh wilayah',
+                          Icons.fit_screen,
+                          () => map.fitCamera(fit),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: context.tr('Muat ulang radar'),
-                  onPressed: _loadLiveLayers,
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
-                  visualDensity: VisualDensity.compact,
-                ),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: DefaultTextStyle(
+              style: theme.textTheme.bodySmall!,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.point.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  if (border)
+                    Text(
+                      context.tr(
+                        'Biru: Bandung Raya · Jingga: Kota Bandung · GADM',
+                      ),
+                    ),
+                  if (rain)
+                    Text(
+                      loading
+                          ? context.tr('Memuat data radar…')
+                          : updated == null
+                          ? context.tr('Peta radar sedang tidak tersedia.')
+                          : 'RainViewer · ${stamp(updated!)}',
+                    ),
+                  if (cloud)
+                    Text(
+                      loadingCloud
+                          ? context.tr('Mengambil data…')
+                          : samples.isEmpty
+                          ? context.tr('Data awan tidak tersedia')
+                          : 'Open-Meteo · ${stamp(samples.first.time)}',
+                    ),
+                  if (cloud && samples.isNotEmpty) ...[
+                    Text(
+                      context.tr(
+                        'Tutupan awan model · semakin gelap, semakin berawan',
+                      ),
+                    ),
+                    const Row(
+                      children: [
+                        Text('0%  '),
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Color(0x104338ca), Color(0x994338ca)],
+                              ),
+                            ),
+                            child: SizedBox(height: 8),
+                          ),
+                        ),
+                        Text('  100%'),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
         ],

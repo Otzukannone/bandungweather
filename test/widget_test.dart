@@ -38,6 +38,26 @@ class Demo extends Controller {
 }
 
 void main() {
+  testWidgets('Home and navigation switch between Indonesian and English', (
+    t,
+  ) async {
+    final c = Demo();
+    await t.pumpWidget(BandungWeatherApp(controller: c));
+    await t.pump(const Duration(seconds: 3));
+    await t.pumpAndSettle();
+    expect(find.text('Beranda'), findsOneWidget);
+    c.language = 'en';
+    await c.load();
+    await t.pumpAndSettle();
+    expect(find.text('Hello, Bandung! 👋'), findsOneWidget);
+    expect(find.byTooltip('Settings'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
+    c.language = 'id';
+    await c.load();
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Setelan'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
   testWidgets(
     'Splash, navigasi, pencarian, form, validasi, simpan, ubah dan hapus',
     (t) async {

@@ -3,13 +3,34 @@ import 'package:flutter/material.dart';
 /// Screen text is written in Indonesian. When the language is English,
 /// [Translate.tr] looks it up here. Saved data stays in Indonesian.
 const Map<String, String> english = {
+  'Ganti peta dasar': 'Switch basemap',
+  'Batas': 'Borders',
+  'Awan': 'Clouds',
+  'Besok': 'Tomorrow',
+  'Peta cuaca Bandung Raya': 'Bandung Raya weather map',
+  'Muat ulang peta': 'Reload map',
+  'Perbesar': 'Zoom in',
+  'Perkecil': 'Zoom out',
+  'Lokasi pilihan': 'Selected location',
+  'Seluruh wilayah': 'Fit region',
+  'Biru: Bandung Raya · Jingga: Kota Bandung · GADM':
+      'Blue: Greater Bandung · Orange: Bandung City · GADM',
+  'Data awan tidak tersedia': 'Cloud data unavailable',
+  'Tutupan awan model · semakin gelap, semakin berawan':
+      'Model cloud cover · darker cells mean more clouds',
+  'Prakiraan per jam': 'Hourly forecast',
+  'Prakiraan tidak tersedia': 'Forecast unavailable',
+  'Persentase menunjukkan peluang hujan': 'Percentages show the chance of rain',
+  'Belum diaktifkan • API key diperlukan': 'Not enabled • API key required',
   'Halo, Warga Bandung! 👋': 'Hello, Bandung! 👋',
-  'Pantau cuaca terkini di wilayah Kota Bandung.': 'Check the latest weather around Bandung City.',
+  'Pantau cuaca terkini di wilayah Kota Bandung.':
+      'Check the latest weather around Bandung City.',
   'Setelan': 'Settings',
   'Bahasa': 'Language',
   'Mode gelap': 'Dark mode',
   'Setelan gagal disimpan': 'Could not save the setting',
-  'Di luar perkiraan wilayah Bandung. Menampilkan titik terdekat.': 'Outside the estimated Bandung area. Showing the nearest point.',
+  'Di luar perkiraan wilayah Bandung. Menampilkan titik terdekat.':
+      'Outside the estimated Bandung area. Showing the nearest point.',
   'GPS belum aktif.': 'GPS is off.',
   'Izin lokasi tidak diberikan.': 'Location permission was not granted.',
   'Lokasi tidak dapat ditemukan.': 'Could not find your location.',
@@ -29,12 +50,18 @@ const Map<String, String> english = {
   'Lihat semua aturan': 'View all rules',
   'Bandingkan sumber': 'Compare sources',
   'Penyimpanan tidak dapat dibuka.': 'Could not open storage.',
-  'Pemantauan latar belakang belum aktif.': 'Background monitoring is not active.',
-  'Notifikasi gagal dikirim. Periksa izin aplikasi.': 'Could not send the notification. Check app permissions.',
-  'Pembaruan gagal. Periksa koneksi lalu coba lagi.': 'Update failed. Check your connection and try again.',
-  'Izin notifikasi belum aktif di Android.': 'Notification permission is off on Android.',
-  'Periksa izin notifikasi di Android.': 'Check notification permission on Android.',
-  'Pemberitahuan lama mungkin masih tampil.': 'An old notification may still be showing.',
+  'Pemantauan latar belakang belum aktif.':
+      'Background monitoring is not active.',
+  'Notifikasi gagal dikirim. Periksa izin aplikasi.':
+      'Could not send the notification. Check app permissions.',
+  'Pembaruan gagal. Periksa koneksi lalu coba lagi.':
+      'Update failed. Check your connection and try again.',
+  'Izin notifikasi belum aktif di Android.':
+      'Notification permission is off on Android.',
+  'Periksa izin notifikasi di Android.':
+      'Check notification permission on Android.',
+  'Pemberitahuan lama mungkin masih tampil.':
+      'An old notification may still be showing.',
   'Cerah': 'Clear',
   'Cerah Berawan': 'Partly Cloudy',
   'Berawan': 'Cloudy',
@@ -62,7 +89,8 @@ const Map<String, String> english = {
   'tersimpan': 'saved',
   'Semua lokasi dipantau': 'All locations monitored',
   'Riwayat pengambilan data Open-Meteo': 'History of Open-Meteo readings',
-  'Lengkapi nama, minimal satu kondisi, dan tanggal mulai': 'Enter a name, at least one condition and a start date',
+  'Lengkapi nama, minimal satu kondisi, dan tanggal mulai':
+      'Enter a name, at least one condition and a start date',
   'Gagal menyimpan. Coba lagi.': 'Could not save. Try again.',
   'Pengaturan berhasil disimpan': 'Settings saved',
   'Pilih kondisi cuaca. Untuk mengaktifkan notifikasi Chrome, tekan ikon lonceng di Daftar Notifikasi. Biarkan tab terbuka.': 'Choose weather conditions. To enable Chrome notifications, press the bell icon in the Notification List. Keep the tab open.',
@@ -100,9 +128,12 @@ const Map<String, String> english = {
   'Gagal menghapus notifikasi': 'Could not delete the notification',
   'Daftar Notifikasi': 'Notification List',
   'Uji notifikasi': 'Test notification',
-  'Pesan uji dikirim. Periksa panel notifikasi.': 'Test message sent. Check the notification panel.',
-  'Izinkan notifikasi di setelan situs Chrome.': 'Allow notifications in Chrome site settings.',
-  'Aktifkan izin notifikasi di Android.': 'Turn on notification permission in Android.',
+  'Pesan uji dikirim. Periksa panel notifikasi.':
+      'Test message sent. Check the notification panel.',
+  'Izinkan notifikasi di setelan situs Chrome.':
+      'Allow notifications in Chrome site settings.',
+  'Aktifkan izin notifikasi di Android.':
+      'Turn on notification permission in Android.',
   'Pesan uji gagal dikirim.': 'Could not send the test message.',
   'Belum ada notifikasi': 'No notifications yet',
   'Titik acuan di Kelurahan': 'Reference point in Kelurahan',
@@ -120,7 +151,8 @@ const Map<String, String> english = {
   'Cuaca langsung · RainViewer': 'Live weather · RainViewer',
   'Sembunyikan batas': 'Hide boundary',
   'Tampilkan batas': 'Show boundary',
-  'Peta radar sedang tidak tersedia.': 'The radar map is not available right now.',
+  'Peta radar sedang tidak tersedia.':
+      'The radar map is not available right now.',
   'Memuat data radar…': 'Loading radar data…',
   'Terakhir': 'Last updated',
   'Muat ulang radar': 'Reload radar',

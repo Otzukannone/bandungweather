@@ -26,21 +26,21 @@ class NotificationListScreen extends StatelessWidget {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: Text(context.tr('Hapus Notifikasi')),
+        title: Text(dialog.tr('Hapus Notifikasi')),
         content: Text(
-          context.isEnglish
+          dialog.isEnglish
               ? 'Delete "${rule.name}"?'
               : 'Yakin ingin menghapus "${rule.name}"?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialog, false),
-            child: Text(context.tr('Batal')),
+            child: Text(dialog.tr('Batal')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(dialog, true),
             child: Text(
-              context.tr('Hapus'),
+              dialog.tr('Hapus'),
               style: const TextStyle(color: Colors.red),
             ),
           ),
@@ -101,7 +101,7 @@ class NotificationListScreen extends StatelessWidget {
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(14, 8, 14, 96),
                 itemCount: rules.length,
-                itemBuilder: (context, i) {
+                itemBuilder: (_, i) {
                   final r = rules[i];
                   return Card(
                     child: ListTile(

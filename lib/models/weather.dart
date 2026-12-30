@@ -26,26 +26,8 @@ class Weather {
   bool freshAt(DateTime now) =>
       !time.isAfter(now) && now.difference(time) < const Duration(hours: 1);
 
-  String get condition => switch (code) {
-    0 => 'Cerah',
-    1 || 2 => 'Cerah Berawan',
-    3 => 'Berawan',
-    45 || 48 => 'Berkabut',
-    >= 51 && <= 57 => 'Gerimis',
-    61 || 80 => 'Hujan Ringan',
-    63 || 81 => 'Hujan Sedang',
-    65 || 82 => 'Hujan Lebat',
-    >= 95 => 'Badai Petir',
-    _ => 'Cuaca lain',
-  };
-  IconData get icon => switch (code) {
-    0 => Icons.wb_sunny_rounded,
-    1 || 2 => Icons.wb_cloudy_rounded,
-    45 || 48 => Icons.foggy,
-    >= 95 => Icons.thunderstorm_rounded,
-    >= 51 => Icons.water_drop_rounded,
-    _ => Icons.cloud_rounded,
-  };
+  String get condition => weatherLabel(code);
+  IconData get icon => weatherIcon(code);
 
   Map<String, Object?> toRow() => {
     'location': location,
@@ -70,3 +52,24 @@ class Weather {
     r['code'] as int,
   );
 }
+
+String weatherLabel(int code) => switch (code) {
+  0 => 'Cerah',
+  1 || 2 => 'Cerah Berawan',
+  3 => 'Berawan',
+  45 || 48 => 'Berkabut',
+  >= 51 && <= 57 => 'Gerimis',
+  61 || 80 => 'Hujan Ringan',
+  63 || 81 => 'Hujan Sedang',
+  65 || 82 => 'Hujan Lebat',
+  >= 95 => 'Badai Petir',
+  _ => 'Cuaca lain',
+};
+IconData weatherIcon(int code) => switch (code) {
+  0 => Icons.wb_sunny_rounded,
+  1 || 2 => Icons.wb_cloudy_rounded,
+  45 || 48 => Icons.foggy,
+  >= 95 => Icons.thunderstorm_rounded,
+  >= 51 => Icons.water_drop_rounded,
+  _ => Icons.cloud_rounded,
+};

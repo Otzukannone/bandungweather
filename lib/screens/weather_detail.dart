@@ -8,6 +8,8 @@ import '../services/weather_service.dart';
 
 Future<void> detail(BuildContext context, Controller c, District point) {
   final bmkg = c.api.bmkg(point);
+  final european = c.api.ecmwf(point);
+  final extra = c.api.openWeather(point);
   final other = c.api.weatherApi(point);
   final w = c.current[point.name];
   return showModalBottomSheet<void>(
@@ -42,6 +44,8 @@ Future<void> detail(BuildContext context, Controller c, District point) {
             ),
           ),
           _source('BMKG • prakiraan terdekat', bmkg, Icons.schedule),
+          _source('ECMWF IFS · Open-Meteo', european, Icons.air),
+          _source('OpenWeather', extra, Icons.cloud_outlined),
           _source('WeatherAPI • kondisi terkini', other, Icons.public),
           const Divider(),
           Text(
@@ -84,7 +88,7 @@ Widget _source(String label, Future<String> future, IconData icon) => ListTile(
     builder: (context, s) => Text(
       s.hasError
           ? context.tr('Sumber tidak tersedia')
-          : s.data ?? context.tr('Mengambil data…'),
+          : context.tr(s.data ?? 'Mengambil data…'),
     ),
   ),
 );

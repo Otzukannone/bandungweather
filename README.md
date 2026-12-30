@@ -1,6 +1,6 @@
 # BandungWeather
 
-BandungWeather is a Flutter application for monitoring weather conditions in Bandung and the broader Bandung Raya area. It provides current weather summaries, district-level monitoring, saved notification rules, weather history, source comparison, and a live radar map.
+BandungWeather is a Flutter application for monitoring weather conditions in Bandung and the broader Bandung Raya area. It provides current weather summaries, district-level monitoring, saved notification rules, weather history, source comparison, an hourly forecast, and a weather map with rain and cloud layers.
 
 The user interface is available in Indonesian (default) and English. Change it with the settings button on the home screen. Background notification text and data returned by weather providers stay in Indonesian.
 
@@ -13,6 +13,8 @@ The user interface is available in Indonesian (default) and English. Change it w
 - Configurable weather notifications                                -prat
 - Open-Meteo weather data and optional source comparison            -prat
 - Live RainViewer rain radar layer                           -udyn, partial
+- Hourly outlook with temperature and rain probability
+- Cloud cover grid, district marker, and selectable basemap
 - Light and dark themes                                             -prat
 - Web and Android support                                           -prat
 
@@ -20,14 +22,14 @@ The user interface is available in Indonesian (default) and English. Change it w
   
 ## To-do's
 
-- UI cleanup; make the UI more user friendly/intuitive
-- ~~Localization for ID/EN~~ (added, needs testing)
-- Map panel cleanup
-- Plans to integrate more weather services
-- Change map API to something that allows further zoom/any zoom that doesn't have limitations
-- Forecasting timeline layer (below) the main weather panel
-- Better "Bandung Raya" bordering (better by showing the actual border/outline of Bandung Raya, for reference use GoogleMaps and select Bandung.)
-- Cloud layer in the map panel (RainViewer no longer offers free cloud data, so another source is needed)
+- ~~UI cleanup~~ (hourly cards, labelled layer controls, and map shortcuts)
+- ~~Localization for ID/EN~~ (tested home and navigation in both languages, full translation review pending)
+- ~~Map panel cleanup~~ (rain, cloud, and border toggles with independent status messages)
+- ~~Plans to integrate more weather services~~ (ECMWF IFS via Open-Meteo and optional OpenWeather)
+- Change map API to something that allows further zoom (OpenStreetMap and optional CARTO Voyager now support map zoom 5–20 in the UI. Higher-resolution radar remains open.)
+- ~~Forecasting timeline layer (below) the main weather panel~~ (next 12 available hourly forecasts in WIB)
+- ~~Better "Bandung Raya" bordering~~ (fit the existing GADM outlines to the panel and distinguish Bandung City from the four-region area)
+- ~~Cloud layer in the map panel~~ (Open-Meteo model grid, not satellite imagery)
 
 
 ## Supported Platforms
@@ -90,17 +92,19 @@ flutter run
 
 ## Weather Sources
 
-The app primarily uses Open-Meteo. Optional comparison sources may include BMKG and WeatherAPI, subject to their availability and configuration.
+The app primarily uses Open-Meteo. The comparison sheet also requests BMKG and ECMWF IFS via Open-Meteo. WeatherAPI and OpenWeather are optional. The hourly panel shows upcoming times in WIB and marks tomorrow after midnight.
 
-WeatherAPI can be supplied at run time with a dart define:
+Supply either or both optional keys at launch with Dart defines:
 
 ```sh
-flutter run --dart-define=WEATHER_API_KEY=YOUR_LOCAL_KEY
+flutter run --dart-define=WEATHER_API_KEY=YOUR_LOCAL_KEY --dart-define=OPENWEATHER_KEY=YOUR_OTHER_KEY
 ```
 
 Do not commit API keys or keystores. A local dart define is not a secure secret-storage mechanism for distributed builds; sensitive integrations should be routed through an appropriate backend or secret-management system.
 
-The radar map uses RainViewer's public weather map API. Internet access is required for live radar and cloud tiles.
+The radar map uses RainViewer's public weather map API. OpenStreetMap is the default basemap. Set `--dart-define=CARTO_BASEMAP_KEY=YOUR_LOCAL_KEY` with an authorized CARTO basemap key to reveal the map switcher. Zooming beyond native tile resolution enlarges existing tiles. RainViewer radar is limited to native zoom 7. The pin centers the selected reference point and the fit button restores the full region.
+
+Enable Clouds to request a 6 × 5 grid of model cloud cover samples from Open-Meteo. Each shaded cell represents one sample, with darker cells indicating greater coverage. Grid cells can extend past the boundary. Tap refresh to reload the enabled weather layers. Internet access is required.
 
 ## Local Data
 
@@ -203,6 +207,10 @@ fishkannone3.bandung_weather
 - [Open-Meteo](https://open-meteo.com/)
 - [BMKG](https://www.bmkg.go.id/)
 - [WeatherAPI](https://www.weatherapi.com/)
+- [ECMWF IFS via Open-Meteo](https://open-meteo.com/en/docs/ecmwf-api)
+- [OpenWeather](https://openweathermap.org/)
+- [CARTO](https://carto.com/attributions) for Voyager tiles
+- [GADM 4.0](https://gadm.org/) for the existing simplified boundaries (academic and non-commercial use)
 - [RainViewer](https://www.rainviewer.com/)
 - [OpenStreetMap](https://www.openstreetmap.org/) for map tiles
 
