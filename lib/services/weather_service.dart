@@ -73,6 +73,21 @@ class WeatherService {
     return parseHours(data, nowWib());
   }
 
+  Future<List<DayHour>> today(District point) async {
+    final data = await _get(
+      Uri.https('api.open-meteo.com', '/v1/forecast', {
+        'latitude': '${point.latitude}',
+        'longitude': '${point.longitude}',
+        'hourly':
+            'temperature_2m,precipitation,precipitation_probability,'
+            'weather_code,wind_speed_10m,wind_direction_10m',
+        'timezone': 'Asia/Jakarta',
+        'forecast_days': '1',
+      }),
+    );
+    return parseDay(data);
+  }
+
   Future<List<Cloud>> clouds() async {
     final data = await _get(
       Uri.https('api.open-meteo.com', '/v1/forecast', {

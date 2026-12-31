@@ -11,6 +11,7 @@ import '../services/location_service.dart';
 import 'bandung_radar_map.dart';
 import 'hourly_panel.dart';
 import 'notification_list_screen.dart';
+import 'notification_receipt.dart';
 import 'weather_detail.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -52,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final w = c.current[c.selected.name];
-    final places = c.active.map((r) => r.location).toSet().join(', ');
     return RefreshIndicator(
       onRefresh: c.refresh,
       child: ListView(
@@ -232,9 +232,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           if (c.busy) const LinearProgressIndicator(minHeight: 2),
+          // Same gap as between this panel and the small cards below.
+          const SizedBox(height: 12),
           if (c.device)
             HourlyPanel(
-              key: ValueKey((c.selected.name, nowWib().hour)),
+              key: ValueKey((c.selected.name, nowWib().hour, w?.time)),
               point: c.selected,
               api: c.api,
             ),
@@ -284,30 +286,45 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 6),
           Card(
-            child: ListTile(
-              leading: Icon(
-                Icons.notifications_none_rounded,
-                color: Theme.of(context).colorScheme.primary,
-                size: 32,
-              ),
-              title: Text(
-                context.tr('Notifikasi Aktif'),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(
-                places.isNotEmpty
-                    ? places
-                    : context.tr(
-                        c.rules.isEmpty
-                            ? 'Belum ada aturan'
-                            : 'Lihat semua aturan',
-                      ),
-              ),
-              trailing: const Icon(Icons.chevron_right),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => NotificationListScreen(controller: c),
                 ),
+              ),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: Icon(
+                      Icons.notifications_none_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 32,
+                    ),
+                    title: Text(
+                      context.tr('Notifikasi Aktif'),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    // With active rules, the receipts below say the rest.
+                    subtitle: c.active.isNotEmpty
+                        ? null
+                        : Text(
+                            context.tr(
+                              c.rules.isEmpty
+                                  ? 'Belum ada aturan'
+                                  : 'Lihat semua aturan',
+                            ),
+                          ),
+                    trailing: const Icon(Icons.chevron_right),
+                  ),
+                  for (final rule in c.active.take(3))
+                    NotificationReceipt(controller: c, rule: rule),
+                  if (c.active.length > 3)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Text(context.tr('Lihat semua aturan')),
+                    ),
+                ],
               ),
             ),
           ),

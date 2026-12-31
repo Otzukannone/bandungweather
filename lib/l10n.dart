@@ -3,6 +3,17 @@ import 'package:flutter/material.dart';
 /// Screen text is written in Indonesian. When the language is English,
 /// [Translate.tr] looks it up here. Saved data stays in Indonesian.
 const Map<String, String> english = {
+  'Hari ini': 'Today',
+  'Berlalu': 'Past',
+  'Prakiraan': 'Forecast',
+  'Suhu dan hujan': 'Temperature and rain',
+  'Kini': 'Now',
+  'Angin (km/jam)': 'Wind (km/h)',
+  'Sentuh grafik untuk detail. Data model Open-Meteo, bukan pengukuran.': 'Touch the graph for details. Open-Meteo model data, not measurements.',
+  'Menunggu data': 'Waiting for data',
+  'Aman': 'All clear',
+  'Terpenuhi': 'Triggered',
+  'Pantau': 'Watching',
   'Ganti peta dasar': 'Switch basemap',
   'Batas': 'Borders',
   'Awan': 'Clouds',

@@ -50,3 +50,46 @@ List<Cloud> parseClouds(List data) {
   if (result.isEmpty) throw const FormatException('No cloud data');
   return result;
 }
+
+/// One hour of today, used by the graph.
+typedef DayHour = ({
+  DateTime time,
+  double temp,
+  double rain,
+  int chance,
+  int code,
+  double wind,
+  double windFrom,
+});
+
+List<DayHour> parseDay(dynamic data) {
+  final hourly = data['hourly'];
+  final times = hourly['time'] as List;
+  final result = <DayHour>[];
+  for (var i = 0; i < times.length && i < 24; i++) {
+    num? value(String key) => hourly[key][i] as num?;
+    final temp = value('temperature_2m'),
+        rain = value('precipitation'),
+        code = value('weather_code'),
+        wind = value('wind_speed_10m'),
+        from = value('wind_direction_10m');
+    if (temp == null ||
+        rain == null ||
+        code == null ||
+        wind == null ||
+        from == null) {
+      continue;
+    }
+    result.add((
+      time: DateTime.parse('${times[i]}Z'),
+      temp: temp.toDouble(),
+      rain: rain.toDouble(),
+      chance: value('precipitation_probability')?.round() ?? 0,
+      code: code.round(),
+      wind: wind.toDouble(),
+      windFrom: from.toDouble(),
+    ));
+  }
+  if (result.isEmpty) throw const FormatException('No hours');
+  return result;
+}
