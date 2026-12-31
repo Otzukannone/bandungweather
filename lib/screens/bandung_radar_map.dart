@@ -8,12 +8,19 @@ import '../data/bandung_border.dart';
 import '../data/locations.dart';
 import '../l10n.dart';
 import '../models/outlook.dart';
+import '../services/location_service.dart';
 import '../services/weather_service.dart';
 
 class BandungRadarMap extends StatefulWidget {
   final District point;
   final WeatherService api;
-  const BandungRadarMap({super.key, required this.point, required this.api});
+  final LatLng? user; // real GPS position
+  const BandungRadarMap({
+    super.key,
+    required this.point,
+    required this.api,
+    this.user,
+  });
   @override
   State<BandungRadarMap> createState() => _BandungRadarMapState();
 }
@@ -36,6 +43,29 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
   DateTime? updated;
   List<Cloud> samples = [];
   LatLng get focus => LatLng(widget.point.latitude, widget.point.longitude);
+
+  bool get outside {
+    final user = widget.user;
+    return user != null && !isInsideBandung(user.latitude, user.longitude);
+  }
+
+  /// The district pin is needed without GPS, outside the city, or when the
+  /// chosen district is not the one the user is in.
+  bool get showPlace {
+    final user = widget.user;
+    return user == null ||
+        outside ||
+        findNearest(user.latitude, user.longitude) != widget.point;
+  }
+
+  /// Outside the city, show the user and the nearest district together.
+  CameraFit get startView => outside
+      ? CameraFit.bounds(
+          bounds: LatLngBounds.fromPoints([widget.user!, focus]),
+          padding: const EdgeInsets.all(55),
+          maxZoom: 14,
+        )
+      : fit;
   @override
   void initState() {
     super.initState();
@@ -45,7 +75,13 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
   @override
   void didUpdateWidget(BandungRadarMap oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.point != widget.point) map.move(focus, 13);
+    final moved = oldWidget.user != widget.user;
+    if (!moved && oldWidget.point == widget.point) return;
+    if (moved && outside) {
+      map.fitCamera(startView);
+    } else {
+      map.move(moved ? widget.user ?? focus : focus, 13);
+    }
   }
 
   @override
@@ -108,6 +144,8 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    final placeColor = dark ? const Color(0xff60a5fa) : const Color(0xff1d4ed8);
     Widget chip(
       String title,
       IconData icon,
@@ -133,12 +171,12 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 5, 6, 0),
+            padding: const EdgeInsets.fromLTRB(18, 12, 10, 0),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
-                    context.tr('Peta cuaca Bandung Raya'),
+                    context.tr('Peta Cuaca'),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -159,7 +197,7 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 0, 8, 8),
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
             child: Wrap(
               spacing: 5,
               children: [
@@ -189,7 +227,10 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                   options: MapOptions(
                     initialCenter: focus,
                     initialZoom: 9,
-                    initialCameraFit: fit,
+                    initialCameraFit: startView,
+                    backgroundColor: dark
+                        ? const Color(0xff101a2b)
+                        : const Color(0xffe0e0e0),
                     minZoom: 5,
                     maxZoom: 20,
                     interactionOptions: const InteractionOptions(
@@ -204,6 +245,18 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                           : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                       userAgentPackageName: 'fishkannone3.bandung_weather',
                       maxNativeZoom: 19,
+                      // In dark mode, turn the light map into a dark one.
+                      tileBuilder: dark
+                          ? (context, tileWidget, tile) => ColorFiltered(
+                              colorFilter: const ColorFilter.matrix([
+                                -0.16, -0.54, -0.05, 0, 215, //
+                                -0.16, -0.54, -0.05, 0, 220, //
+                                -0.16, -0.54, -0.05, 0, 235, //
+                                0, 0, 0, 1, 0,
+                              ]),
+                              child: tileWidget,
+                            )
+                          : null,
                     ),
                     if (cloud && samples.isNotEmpty)
                       PolygonLayer(
@@ -242,13 +295,17 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                         polygons: [
                           Polygon(
                             points: bandungRayaBorder,
-                            borderColor: const Color(0xff13459c),
+                            borderColor: dark
+                                ? const Color(0xff7cb4ff)
+                                : const Color(0xff13459c),
                             borderStrokeWidth: 2.5,
                             color: Colors.transparent,
                           ),
                           Polygon(
                             points: kotaBandungBorder,
-                            borderColor: const Color(0xffbf4800),
+                            borderColor: dark
+                                ? const Color(0xffffa04d)
+                                : const Color(0xffbf4800),
                             borderStrokeWidth: 2,
                             color: Colors.transparent,
                           ),
@@ -256,31 +313,72 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                       ),
                     MarkerLayer(
                       markers: [
-                        Marker(
-                          point: focus,
-                          width: 40,
-                          height: 42,
-                          alignment: Alignment.topCenter,
-                          child: Tooltip(
-                            message: widget.point.name,
-                            child: const Icon(
-                              Icons.location_on,
-                              color: Color(0xffb91c1c),
-                              size: 36,
-                              shadows: [
-                                Shadow(color: Colors.white, blurRadius: 5),
-                              ],
+                        if (showPlace)
+                          Marker(
+                            point: focus,
+                            width: 40,
+                            height: 42,
+                            alignment: Alignment.topCenter,
+                            child: Tooltip(
+                              message: widget.point.name,
+                              child: Icon(
+                                Icons.location_on,
+                                color: placeColor,
+                                size: 36,
+                                shadows: const [
+                                  Shadow(color: Colors.white, blurRadius: 5),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+                        if (widget.user != null)
+                          Marker(
+                            point: widget.user!,
+                            width: 34,
+                            height: 34,
+                            child: Tooltip(
+                              message: context.tr('Lokasi Anda'),
+                              child: DecoratedBox(
+                                decoration: const BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black38,
+                                      blurRadius: 5,
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  Icons.my_location,
+                                  size: 24,
+                                  // Gray when outside Kota Bandung.
+                                  color: outside
+                                      ? Colors.grey
+                                      : const Color(0xff1d4ed8),
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                    SimpleAttributionWidget(
-                      source: Text(
-                        carto
-                            ? 'OpenStreetMap · © CARTO'
-                            : 'OpenStreetMap contributors',
-                        style: const TextStyle(fontSize: 10),
+                    // OpenStreetMap requires its credit to stay visible.
+                    Align(
+                      alignment: Alignment.bottomRight,
+                      child: ColoredBox(
+                        color: theme.colorScheme.surface.withValues(alpha: 0.8),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            carto
+                                ? '© OpenStreetMap · © CARTO'
+                                : '© OpenStreetMap contributors',
+                            style: const TextStyle(fontSize: 9),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -298,7 +396,10 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                         tool(
                           'Lokasi pilihan',
                           Icons.my_location,
-                          () => map.move(focus, 14),
+                          () => map.move(
+                            outside ? focus : widget.user ?? focus,
+                            14,
+                          ),
                         ),
                         tool(
                           'Seluruh wilayah',
@@ -313,7 +414,7 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
             child: DefaultTextStyle(
               style: theme.textTheme.bodySmall!,
               child: Column(
@@ -323,6 +424,14 @@ class _BandungRadarMapState extends State<BandungRadarMap> {
                     widget.point.name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
+                  if (widget.user != null)
+                    Text(
+                      context.tr(
+                        outside
+                            ? 'Abu-abu: lokasi Anda (luar Kota Bandung) · Biru: lokasi terdekat'
+                            : 'Lingkaran biru: lokasi Anda',
+                      ),
+                    ),
                   if (border)
                     Text(
                       context.tr(

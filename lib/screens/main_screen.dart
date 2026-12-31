@@ -98,8 +98,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               label: context.tr('Monitoring'),
             ),
             BottomNavigationBarItem(
-              icon: const Icon(Icons.settings_outlined),
-              activeIcon: const Icon(Icons.settings),
+              icon: const Icon(Icons.notifications_outlined),
+              activeIcon: const Icon(Icons.notifications),
               label: context.tr('Atur Notifikasi'),
             ),
           ],

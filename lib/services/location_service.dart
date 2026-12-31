@@ -1,5 +1,6 @@
 import 'package:geolocator/geolocator.dart';
 
+import '../data/bandung_border.dart';
 import '../data/locations.dart';
 
 class LocationResult {
@@ -7,16 +8,34 @@ class LocationResult {
   final bool outsideBandung;
   final String? error;
 
-  const LocationResult({this.nearest, this.outsideBandung = false, this.error});
+  final double? latitude, longitude; // the real GPS position
+
+  const LocationResult({
+    this.nearest,
+    this.outsideBandung = false,
+    this.error,
+    this.latitude,
+    this.longitude,
+  });
 }
 
-/// Simple rectangle around Kota Bandung. It is an approximation, so places
-/// just across the city border (for example in Cimahi) may count as inside.
+/// True when the point is inside the Kota Bandung border.
 bool isInsideBandung(double latitude, double longitude) {
-  return latitude >= -6.97 &&
-      latitude <= -6.84 &&
-      longitude >= 107.54 &&
-      longitude <= 107.74;
+  // Count how many border edges lie to the east: odd means inside.
+  var inside = false;
+  var previous = kotaBandungBorder.last;
+  for (final point in kotaBandungBorder) {
+    if ((point.latitude > latitude) != (previous.latitude > latitude)) {
+      final crossing =
+          point.longitude +
+          (latitude - point.latitude) /
+              (previous.latitude - point.latitude) *
+              (previous.longitude - point.longitude);
+      if (longitude < crossing) inside = !inside;
+    }
+    previous = point;
+  }
+  return inside;
 }
 
 District findNearest(double latitude, double longitude) {
@@ -55,6 +74,8 @@ Future<LocationResult> detectLocation() async {
     return LocationResult(
       nearest: findNearest(position.latitude, position.longitude),
       outsideBandung: !isInsideBandung(position.latitude, position.longitude),
+      latitude: position.latitude,
+      longitude: position.longitude,
     );
   } catch (e) {
     return const LocationResult(error: 'Lokasi tidak dapat ditemukan.');

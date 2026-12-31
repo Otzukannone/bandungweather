@@ -34,7 +34,7 @@ class NotificationReceipt extends StatelessWidget {
         : const Color(0xffe5484d);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

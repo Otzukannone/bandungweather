@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart' show LatLng;
 
 import '../l10n.dart';
 import '../app_colors.dart';
@@ -26,6 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? status;
   bool locating = false;
   int attempt = 0;
+  LatLng? gps; // the user's real position, once found
 
   @override
   void initState() {
@@ -43,6 +45,9 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted || token != attempt) return;
     setState(() {
       locating = false;
+      gps = result.latitude == null
+          ? null
+          : LatLng(result.latitude!, result.longitude!);
       status = result.outsideBandung
           ? 'Di luar perkiraan wilayah Bandung. Menampilkan titik terdekat.'
           : result.error;
@@ -257,6 +262,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 Icons.water_drop_rounded,
                 context.tr('Kelembapan'),
                 w == null ? null : '${w.humidity.round()}%',
+                note: w == null
+                    ? null
+                    : context.tr(
+                        w.humidity < 40
+                            ? 'Kering'
+                            : w.humidity <= 70
+                            ? 'Nyaman'
+                            : 'Lembap',
+                      ),
               ),
               const SizedBox(width: 10),
               _info(
@@ -284,7 +298,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8), // same gap as above the map
           Card(
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -296,6 +310,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 children: [
                   ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 8,
+                    ),
                     leading: Icon(
                       Icons.notifications_none_rounded,
                       color: Theme.of(context).colorScheme.primary,
@@ -321,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     NotificationReceipt(controller: c, rule: rule),
                   if (c.active.length > 3)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                       child: Text(context.tr('Lihat semua aturan')),
                     ),
                 ],
@@ -330,7 +348,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           if (c.warning != null) Text(context.tr(c.warning!)),
           const SizedBox(height: 8),
-          if (c.device) BandungRadarMap(point: c.selected, api: c.api),
+          if (c.device) BandungRadarMap(point: c.selected, api: c.api, user: gps),
           const SizedBox(height: 2),
           TextButton.icon(
             onPressed: () => detail(context, c, c.selected),
@@ -402,6 +420,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String label,
     String? value, {
     Color color = AppColors.primary,
+    String? note, // short description shown beside the value
   }) => Expanded(
     child: Card(
       child: Padding(
@@ -421,11 +440,28 @@ class _HomeScreenState extends State<HomeScreen> {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  Text(
-                    value ?? '—',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
+                  // Shrinks on narrow phones so it stays on one line.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(
+                        text: value ?? '—',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        children: [
+                          if (note != null)
+                            TextSpan(
+                              text: ' · $note',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 /// Screen text is written in Indonesian. When the language is English,
 /// [Translate.tr] looks it up here. Saved data stays in Indonesian.
 const Map<String, String> english = {
+  'Kering': 'Dry',
+  'Nyaman': 'Comfortable',
+  'Lembap': 'Humid',
+  'Lokasi Anda': 'Your location',
+  'Abu-abu: lokasi Anda (luar Kota Bandung) · Biru: lokasi terdekat': 'Gray: your location (outside Bandung City) · Blue: nearest location',
+  'Lingkaran biru: lokasi Anda': 'Blue circle: your location',
   'Hari ini': 'Today',
   'Berlalu': 'Past',
   'Prakiraan': 'Forecast',
@@ -18,7 +24,7 @@ const Map<String, String> english = {
   'Batas': 'Borders',
   'Awan': 'Clouds',
   'Besok': 'Tomorrow',
-  'Peta cuaca Bandung Raya': 'Bandung Raya weather map',
+  'Peta Cuaca': 'Weather Map',
   'Muat ulang peta': 'Reload map',
   'Perbesar': 'Zoom in',
   'Perkecil': 'Zoom out',

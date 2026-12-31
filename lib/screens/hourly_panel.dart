@@ -26,7 +26,8 @@ class _HourlyPanelState extends State<HourlyPanel> {
   @override
   Widget build(BuildContext context) => Card(
     child: Padding(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+      // Same inner spacing as the weather card above.
+      padding: const EdgeInsets.all(18),
       child: FutureBuilder<List<DayHour>>(
         future: hours,
         builder: (context, s) {
@@ -226,7 +227,7 @@ class _Graph extends CustomPainter {
     }
     final range = math.max(high - low, 1.0);
     Offset point(DayHour h) =>
-        Offset(xOf(h.time.hour), 95 - (h.temp - low) / range * 70);
+        Offset(xOf(h.time.hour), 100 - (h.temp - low) / range * 65);
 
     const base = 160.0;
     canvas.drawLine(
