@@ -6,17 +6,18 @@ The user interface is available in Indonesian (default) and English. Change it w
 
 ## Features
 
-- Current weather for the selected Bandung district                 -prat
-- Device location detection and nearest supported reference point   -udyn
-- Weather monitoring for multiple locations                         -udyn
-- Local weather history                                             -udyn
-- Configurable weather notifications                                -prat
-- Open-Meteo weather data and optional source comparison            -prat
-- Live RainViewer rain radar layer                           -udyn, partial
+- Current weather for the selected Bandung district                 
+- Device location detection and nearest supported reference point   
+- Weather monitoring for multiple locations                        
+- Local weather history                                             
+- Configurable weather notifications                                
+- Open-Meteo weather data and optional source comparison            
+- Live RainViewer rain radar layer                         
 - Hourly outlook with temperature and rain probability
 - Cloud cover grid, district marker, and selectable basemap
-- Light and dark themes                                             -prat
-- Web and Android support                                           -prat
+- Light and dark themes                                             
+- Web and Android support                                           
+- Forecasting and confirmed past weather timeline 
 
 * all the names are just temporary for contribution notes
   
@@ -26,10 +27,10 @@ The user interface is available in Indonesian (default) and English. Change it w
 - ~~Localization for ID/EN~~ (tested home and navigation in both languages, full translation review pending)
 - ~~Map panel cleanup~~ (rain, cloud, and border toggles with independent status messages)
 - ~~Plans to integrate more weather services~~ (ECMWF IFS via Open-Meteo and optional OpenWeather)
-- Change map API to something that allows further zoom (OpenStreetMap and optional CARTO Voyager now support map zoom 5–20 in the UI. Higher-resolution radar remains open.)
 - ~~Forecasting timeline layer (below) the main weather panel~~ (next 12 available hourly forecasts in WIB)
 - ~~Better "Bandung Raya" bordering~~ (fit the existing GADM outlines to the panel and distinguish Bandung City from the four-region area)
 - ~~Cloud layer in the map panel~~ (Open-Meteo model grid, not satellite imagery)
+- APK Testing and build finalization
 
 
 ## Supported Platforms
